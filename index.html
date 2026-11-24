@@ -1057,7 +1057,8 @@ table td,table th{border-color:var(--line)}
         break;
       case 99: set('끝 — 오신청이면 고객 삭제', '', { type: 'none' }); break;
     }
-    var flag = due ? (due < today ? '지연' : due === today ? '오늘' : '예정') : '';
+    var touched = (c.calls || []).some(function (k) { return k && k.at; }) || (c.sms || []).some(function (s) { return s && s.at; });
+    var flag = due ? (due < today ? (touched ? '오늘' : '지연') : due === today ? '오늘' : '예정') : '';
     var slot = (rsv && rsv.time && c.visit !== '취소' && code < 90) ? rsv.date + '|' + rsv.time : '';
     return {
       code: code, label: LABEL[code], status: statusText(code), group: group(code),

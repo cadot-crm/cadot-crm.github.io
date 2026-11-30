@@ -710,6 +710,7 @@ table td,table th{border-color:var(--line)}
 .dn{display:flex;align-items:center;gap:16px}.dn svg{width:170px;flex:none}.dn path{stroke:var(--surface,#fff);stroke-width:2}.dn .dn-n{font-size:22px;font-weight:700;fill:var(--ink)}.dn .dn-l{font-size:11px;fill:var(--mute)}
 .dn-leg{list-style:none;margin:0;padding:0;font-size:12.5px;flex:1}.dn-leg li{display:grid;grid-template-columns:12px 1fr auto 52px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
 .dn-leg i{width:10px;height:10px;border-radius:2px}.dn-leg b{font-variant-numeric:tabular-nums}.dn-leg em{font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.rp-whysec .rp-t{max-width:720px}
 .rp-why td.barc{text-align:left;width:46%}.wb{display:inline-block;width:62%;height:8px;background:var(--sunk);border-radius:4px;margin-right:8px;vertical-align:middle;overflow:hidden}.wb i{display:block;height:100%;background:#F5483B;border-radius:4px}
 .rp-why tr.sum th,.rp-why tr.sum td{font-weight:700;border-top:1px solid var(--ink-2)}
 .rp-cm{margin:0;padding-left:18px;font-size:13px;line-height:1.75;color:var(--ink-2)}.rp-note{width:100%;margin-top:8px;font-size:13px}
@@ -723,6 +724,22 @@ table td,table th{border-color:var(--line)}
   .rp-note{border:0;resize:none;padding:0}.rp-note:placeholder-shown{display:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+.tgsec .pad{display:flex;flex-direction:column;gap:8px}
+.tgmemo{width:100%;min-height:120px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+.drmore{align-self:center;margin:6px 0 14px;font-size:13px;color:var(--mute)}
+.tgrow{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center}.tgrow>span{font-size:12px;color:var(--mute)}
+.tgrow>.btn{justify-self:start}.tgrow .muted{grid-column:2}
+.tgc{display:flex;flex-wrap:wrap;gap:6px}
+.tgb{border:1px solid var(--line);background:var(--surface,#fff);border-radius:6px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
+.tgb:hover:not(:disabled){border-color:var(--accent,#1890FF)}.tgb:disabled{opacity:.35;cursor:not-allowed}
+.tgb.on{background:var(--accent,#1890FF);border-color:var(--accent,#1890FF);color:#fff}
+.tgb.cvo.on{background:#12A06A;border-color:#12A06A}.tgb.cvx.on{background:#E5484D;border-color:#E5484D}
+.tgh{border-top:1px solid var(--line);padding-top:6px;display:flex;flex-direction:column}
+.tgh>div{display:grid;grid-template-columns:96px 1fr auto 22px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
+.tgh .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:15px}
+.tgchip{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:4px;background:var(--sunk);color:var(--ink-2);margin-bottom:3px;white-space:nowrap}
+.tgchip.o{background:rgba(18,160,106,.12);color:#0E7C52}.tgchip.x{background:rgba(229,72,77,.1);color:#C4373C}.tgchip.na{background:rgba(163,174,194,.2)}
 </style>
 <!-- 케닷 CRM Supabase 연결: window.claude.use('db'|'user'|'downloads') 를 Supabase로 대체 + 직원 로그인 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
@@ -1314,7 +1331,7 @@ table td,table th{border-color:var(--line)}
     var lc = calls[0], noted = calls.filter(function (k) { return k.note && k.note !== ST_NOTE && k.note !== '목록에서 예약'; })[0];
     var txt = noted ? (noted.res ? noted.res + ' · ' : '') + noted.note : (c.memo ? '메모 · ' + c.memo : (lc && lc.res ? lc.res : ''));
     var memo = txt ? '<span class="cnote" title="' + esc(txt) + '">' + esc(txt) + '</span>' : '';
-    return (l ? '<span class="tline"><span class="k">' + l.t + '</span>' + esc(mdt(l.at)) + '</span>' : '<span class="muted small">아직 없음</span>') + memo;
+    return tmChip(c) + (l ? '<span class="tline"><span class="k">' + l.t + '</span>' + esc(mdt(l.at)) + '</span>' : '<span class="muted small">아직 없음</span>') + memo;
   }
   function flagChip(f) { return f === '지연' ? '<span class="chip late">지연</span>' : f === '오늘' ? '<span class="chip today">오늘</span>' : f === '예정' ? '<span class="chip plan">예정</span>' : ''; }
   function stChip(d) { return '<span class="st ' + d.group + '"><span class="n">' + String(d.code).padStart(2, '0') + '</span>' + esc(d.label) + '</span>'; }
@@ -2309,7 +2326,9 @@ table td,table th{border-color:var(--line)}
         (e.del && writable() ? '<button class="x" data-act="tl-del" data-id="' + id + '" data-k="' + e.del[0] + '" data-i="' + e.del[1] + '" aria-label="이 기록 지우기">×</button>' : '<span></span>') + '</div>';
     }).join('') : '<div class="tl-item"><span></span><span class="muted">아직 기록이 없습니다</span><span></span></div>') + '</div></div>';
     var del = writable() ? '<button class="btn danger sm" data-act="del-open" data-id="' + id + '" style="align-self:flex-start">고객 삭제</button>' : '';
-    $('#drawer').innerHTML = head + '<div class="dr-body">' + next + quick + basic + rsv + visit + order + close + tlHtml + del + '</div>';
+    var memoBox = '<div class="dsec"><h3>메모</h3><div class="pad"><textarea class="tgmemo" data-f="memo" placeholder="통화 내용 · 특이사항"' + ro + '>' + esc(c.memo || '') + '</textarea></div></div>';
+    var more = '<button type="button" class="linkbtn drmore" data-act="dr-full">' + (S.drFull ? '▲ 상세 닫기' : '▼ 상세 열기 — 예약 · 문자 · 기본 정보 · 기록') + '</button>';
+    $('#drawer').innerHTML = head + '<div class="dr-body">' + tmTagBlock(c) + (S.drFull ? next + quick + basic + rsv + visit + order + close + tlHtml + del : memoBox) + more + '</div>';
     smsSync(id);
   }
   function timeline(c) {
@@ -3447,36 +3466,85 @@ table td,table th{border-color:var(--line)}
   // ---------------------------------------------------------------- 보기: TM 보고서(고객 › 보고서)
   var REP_KIND = {}; (RESULTS || []).forEach(function (r) { REP_KIND[r.v] = r.kind; });
   var REP_SKIP = { '상태 직접 변경': 1 };
+  var TM_WHY = ['선종료', '냉담·반응미비', '응답보류', '타업체 이용중', '진행의사없음'];
+  // TM 태그가 없는 고객은 통화 결과 버튼 기록으로 자동 분류
+  function callToTag(k) {
+    var kind = REP_KIND[k.res] || 'conn';
+    if (kind === 'na') return { call: '부재', cons: '부재' };
+    if (kind === 'void') return { call: '기타', cons: '기타' };
+    if (k.res === '예약확정') return k.note === '예약 변경' ? null : { call: '연결', cons: '긍정', conv: 'O' };
+    if (k.res === '1:1상담') return { call: '연결', cons: '긍정', conv: 'O' };
+    if (k.res === '예약보류' || k.res === '콜백요청') return { call: '연결', cons: '긍정', conv: '' };
+    if (k.res === '관심없음') return { call: '연결', cons: '부정', conv: 'X', why: '진행의사없음' };
+    return null;
+  }
+  function tmTags(c) { return (c.tmr || []).filter(function (t) { return t && t.at && t.call; }); }
   function repCalls() {
     var out = [];
     list().forEach(function (x) {
-      (x.c.calls || []).forEach(function (k) {
+      var c = x.c, tg = tmTags(c);
+      if (tg.length) tg.forEach(function (t) { out.push({ day: L.dayOf(t.at), call: t.call, na: t.na || 0, cons: t.cons || '', conv: t.conv || '', why: t.why || '', by: t.by || '', cid: c.id }); });
+      else (c.calls || []).forEach(function (k) {
         if (!k || !k.at || !k.res || REP_SKIP[k.note]) return;
-        out.push({ day: L.dayOf(k.at), res: k.res, by: k.by || '', note: k.note || '', cid: x.c.id });
+        var m = callToTag(k); if (!m) return;
+        out.push({ day: L.dayOf(k.at), call: m.call, na: 0, cons: m.cons, conv: m.conv || '', why: m.why || '', by: k.by || '', cid: c.id });
       });
     });
     return out;
   }
-  function repBucket(k) {
-    var kind = REP_KIND[k.res] || 'conn';
-    if (kind === 'na') return 'na';
-    if (kind === 'void') return 'void';
-    if (k.res === '예약확정') return k.note === '예약 변경' ? 'other' : 'ok';
-    if (k.res === '1:1상담') return 'cons';
-    if (k.res === '예약보류' || k.res === '콜백요청') return 'hold';
-    if (k.res === '관심없음') return 'neg';
-    return 'other';
-  }
   function repSum(calls, a, b) {
-    var s = { call: 0, conn: 0, na: 0, void: 0, ok: 0, cons: 0, hold: 0, neg: 0, other: 0 };
+    var s = { call: 0, conn: 0, na: 0, void: 0, pos: 0, neg: 0, cna: 0, cetc: 0, win: 0, lose: 0, na1: 0, na2: 0, why: {} };
     calls.forEach(function (k) {
       if ((a && k.day < a) || (b && k.day > b)) return;
-      var g = repBucket(k); s.call++; s[g]++;
-      if (g !== 'na' && g !== 'void') s.conn++;
+      s.call++;
+      if (k.call === '연결') s.conn++;
+      else if (k.call === '부재') { s.na++; if (k.na === 2) s.na2++; else if (k.na === 1) s.na1++; }
+      else s.void++;
+      if (k.cons === '긍정') s.pos++; else if (k.cons === '부정') s.neg++; else if (k.cons === '부재') s.cna++; else if (k.cons) s.cetc++;
+      if (k.conv === 'O') s.win++;
+      else if (k.conv === 'X') { s.lose++; var w = k.why || '미선택'; s.why[w] = (s.why[w] || 0) + 1; }
     });
-    s.win = s.ok + s.cons;
     s.connR = s.call ? s.conn / s.call : 0; s.winR = s.conn ? s.win / s.conn : 0;
     return s;
+  }
+  // ---- 고객 카드: TM 결과 태그(콜결과 · 상담결과 · 전환여부 · 거절사유, 부재는 2차까지)
+  function tmTagText(t) {
+    if (!t) return '';
+    if (t.call === '부재') return '부재 ' + (t.na === 2 ? '2차' : '1차');
+    if (t.call === '기타') return '기타';
+    return '연결 · ' + (t.cons || '—') + (t.conv ? ' · ' + t.conv : '') + (t.conv === 'X' && t.why ? ' · ' + t.why : '');
+  }
+  function tmChip(c) {
+    var t = tmTags(c).slice(-1)[0]; if (!t) return '';
+    var k = t.conv === 'O' ? 'o' : t.conv === 'X' ? 'x' : t.call === '부재' ? 'na' : '';
+    return '<span class="tgchip ' + k + '" title="TM 태그 ' + esc(mdt(t.at)) + '">' + esc(tmTagText(t)) + '</span>';
+  }
+  function tmTagBlock(c) {
+    var id = c.id, tg = tmTags(c), naN = tg.filter(function (t) { return t.call === '부재'; }).length;
+    if (!S.tg || S.tg.id !== id) S.tg = { id: id, call: '', na: '', cons: '', conv: '', why: '' };
+    var st = S.tg, w = writable();
+    function chips(k, opts, disAll, disOne) {
+      return '<div class="tgc">' + opts.map(function (o) {
+        var dis = disAll || (disOne && disOne(o));
+        return '<button type="button" class="tgb' + (st[k] === o ? ' on' : '') + (k === 'conv' ? ' cv' + (o === 'O' ? 'o' : 'x') : '') + '" data-act="tg-pick" data-id="' + esc(id) + '" data-k="' + k + '" data-v="' + esc(o) + '"' + (dis ? ' disabled' : '') + '>' + esc(o) + '</button>';
+      }).join('') + '</div>';
+    }
+    var form = '';
+    if (w) {
+      var ok = st.call && st.cons && (st.call !== '연결' || st.conv) && (st.conv !== 'X' || st.why);
+      form = '<div class="tgrow"><span>콜결과</span>' + chips('call', ['연결', '부재', '기타'], false, function (o) { return o === '부재' && naN >= 2; }) + '</div>' +
+        (st.call === '부재' ? '<div class="tgrow"><span>부재 차수</span>' + chips('na', ['1차', '2차'], false, function (o) { return (o === '1차' && naN >= 1) || (o === '2차' && naN < 1); }) + '</div>' : '') +
+        '<div class="tgrow"><span>상담결과</span>' + chips('cons', ['긍정', '부정', '부재', '기타'], !st.call) + '</div>' +
+        '<div class="tgrow"><span>전환여부</span>' + chips('conv', ['O', 'X'], st.call !== '연결') + '</div>' +
+        (st.conv === 'X' ? '<div class="tgrow"><span>거절사유</span>' + chips('why', TM_WHY) + '</div>' : '') +
+        '<div class="tgrow"><span></span><button type="button" class="btn primary sm" data-act="tg-save" data-id="' + esc(id) + '"' + (ok ? '' : ' disabled') + '>태그 저장</button>' +
+        (naN >= 2 ? '<span class="muted small">부재는 2차까지 기록됐습니다</span>' : '') + '</div>';
+    }
+    var hist = tg.length ? '<div class="tgh">' + tg.map(function (t, i) { return { t: t, i: i }; }).reverse().slice(0, 6).map(function (x) {
+      return '<div><span class="num muted">' + esc(mdt(x.t.at)) + '</span><b>' + esc(tmTagText(x.t)) + '</b><span class="muted small">' + esc(x.t.by || '') + '</span>' +
+        (w ? '<button class="x" data-act="tg-del" data-id="' + esc(id) + '" data-i="' + x.i + '" aria-label="이 태그 지우기">×</button>' : '<span></span>') + '</div>';
+    }).join('') + '</div>' : '';
+    return '<div class="dsec tgsec"><h3>TM 결과 태그</h3><div class="pad">' + form + hist + '</div></div>';
   }
   function pct(x) { return (Math.round(x * 1000) / 10).toFixed(1) + '%'; }
   function repRange() {
@@ -3516,56 +3584,41 @@ table td,table th{border-color:var(--line)}
         '<text x="' + x0 + '" y="' + (H - 10) + '" text-anchor="middle" class="ax">' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</text></g>';
     });
     function rb(x, yy, w, hh) { if (hh <= 0) return ''; var rr = Math.min(3, hh, w / 2); return 'M' + x + ' ' + (yy + hh) + 'V' + (yy + rr) + 'Q' + x + ' ' + yy + ' ' + (x + rr) + ' ' + yy + 'H' + (x + w - rr) + 'Q' + (x + w) + ' ' + yy + ' ' + (x + w) + ' ' + (yy + rr) + 'V' + (yy + hh) + 'Z'; }
-    return '<div class="rp-leg"><span><i class="k1"></i>통화</span><span><i class="k2"></i>성공(예약·상담)</span></div><svg class="rp-bars" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 10영업일 통화·성공">' + g + '</svg>';
+    return '<div class="rp-leg"><span><i class="k1"></i>통화</span><span><i class="k2"></i>성공(O)</span></div><svg class="rp-bars" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 10영업일 통화·성공">' + g + '</svg>';
   }
   function repBody() {
     var R = repRange(), t = today(), calls = repCalls(), all = list().map(function (x) { return x.c; });
     var P = repSum(calls, R.a, R.b), T = repSum(calls, t, t), Y = repSum(calls, repBizBack(t, 1), repBizBack(t, 1));
     var db = all.filter(function (c) { return !c.inAt || L.dayOf(c.inAt) <= R.b; });
-    var touched = db.filter(function (c) { return (c.calls || []).some(function (k) { return k && k.at && !REP_SKIP[k.note]; }); }).length;
+    var touched = db.filter(function (c) { return tmTags(c).length || (c.calls || []).some(function (k) { return k && k.at && !REP_SKIP[k.note]; }); }).length;
     var kpi = function (cls, lab, val, sub) { return '<div class="rk ' + cls + '"><span>' + lab + '</span><b>' + val + '</b><em>' + sub + '</em></div>'; };
     var h = '<div class="rk-row">' +
       kpi('', '총 DB', db.length + '<small>명</small>', '진행 ' + touched + '명 · 진행률 ' + (db.length ? pct(touched / db.length) : '–') + ' (미진행 ' + (db.length - touched) + ')') +
       kpi('', '연결률', pct(P.connR), '연결 ' + P.conn + ' / 통화 ' + P.call) +
-      kpi('acc', '전환율 (연결 대비)', pct(P.winR), '성공 ' + P.win + '건 · 예약 ' + P.ok + ' · 상담 ' + P.cons) +
+      kpi('acc', '전환율 (연결 대비)', pct(P.winR), '성공(O) ' + P.win + '건 · 실패(X) ' + P.lose + '건') +
       kpi('', '오늘 실적', T.call + '<small>콜</small>', '성공 ' + T.win + '건 · 전환율 ' + pct(T.winR)) + '</div>';
     var d1 = repBizBack(t, 1), d2 = repBizBack(t, 2);
     var rows = [['오늘 · ' + md(t), t, t, 'today'], ['D-1 · ' + md(d1), d1, d1], ['D-2 · ' + md(d2), d2, d2], ['최근 7일', L.addDays(t, -6), t], ['최근 30일', L.addDays(t, -29), t],
       ['선택 기간', R.a, R.b, 'sel'], ['누적 전체', '', '', 'all']];
-    var th = ['구분', '통화', '연결', '부재', '기타', '예약', '상담', '보류·콜백', '거절', '연결률', '전환율'];
+    var th = ['구분', '통화', '연결', '부재', '기타', '긍정', '부정', '성공(O)', '실패(X)', '연결률', '전환율'];
     var tb = rows.map(function (r) {
       var s = repSum(calls, r[1], r[2]);
-      return '<tr class="' + (r[3] || '') + '"><th>' + r[0] + '</th><td>' + s.call + '</td><td>' + s.conn + '</td><td>' + s.na + '</td><td>' + s.void + '</td><td class="g">' + s.ok + '</td><td class="g">' + s.cons + '</td><td>' + s.hold + '</td><td class="n">' + s.neg + '</td><td>' + pct(s.connR) + '</td><td><b>' + pct(s.winR) + '</b></td></tr>';
+      return '<tr class="' + (r[3] || '') + '"><th>' + r[0] + '</th><td>' + s.call + '</td><td>' + s.conn + '</td><td title="1차 ' + s.na1 + ' · 2차 ' + s.na2 + '">' + s.na + '</td><td>' + s.void + '</td><td>' + s.pos + '</td><td>' + s.neg + '</td><td class="g">' + s.win + '</td><td class="n">' + s.lose + '</td><td>' + pct(s.connR) + '</td><td><b>' + pct(s.winR) + '</b></td></tr>';
     }).join('');
     h += '<section class="rp-sec"><h3>기간별 성과</h3><div class="rp-tw"><table class="rp-t"><thead><tr>' + th.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + tb + '</tbody></table></div>' +
-      '<p class="muted small rp-def">연결 = 통화 중 부재(부재·통화중·거절)와 기타(결번·오류·오신청)를 뺀 것 · 성공 = 세미나 예약확정 + 1:1상담 · 전환율 = 성공 ÷ 연결 · 「상태 직접 변경」 기록과 예약 변경 통화는 성공에서 뺌</p></section>';
+      '<p class="muted small rp-def">고객 카드의 TM 결과 태그 1건 = 통화 1건(부재 1·2차 각각) · 전환율 = 성공(O) ÷ 연결 · 태그가 없는 고객은 통화 결과 기록으로 자동 분류(예약확정·1:1상담 = O, 관심없음 = X)</p></section>';
     var parts = [
-      { t: '예약확정', n: P.ok, col: 'var(--rp-c1)' }, { t: '1:1상담', n: P.cons, col: 'var(--rp-c2)' }, { t: '보류·콜백', n: P.hold, col: 'var(--rp-c3)' },
-      { t: '거절(관심없음)', n: P.neg, col: 'var(--rp-c4)' }, { t: '부재', n: P.na, col: 'var(--rp-c5)' }, { t: '기타', n: P.void + P.other, col: 'var(--rp-c6)' }];
+      { t: '긍정', n: P.pos, col: 'var(--rp-c1)' }, { t: '부정', n: P.neg, col: 'var(--rp-c4)' },
+      { t: '부재', n: P.cna, col: 'var(--rp-c5)' }, { t: '기타', n: P.cetc, col: 'var(--rp-c6)' }];
     h += '<div class="rp-2"><section class="rp-sec"><h3>최근 10영업일 추이</h3>' + repBars(calls, R.b) + '</section>' +
       '<section class="rp-sec"><h3>상담 결과 분포 <span class="muted small">선택 기간</span></h3>' + repDonut(parts) + '</section></div>';
-    // 실패·무효 사유
-    var why = {}; calls.forEach(function (k) { if (k.day < R.a || k.day > R.b) return; var g = repBucket(k); if (g === 'neg' || g === 'na' || g === 'void') why[k.res] = (why[k.res] || 0) + 1; });
-    var wk = Object.keys(why).sort(function (a, b) { return why[b] - why[a]; }), wt = wk.reduce(function (a, k) { return a + why[k]; }, 0);
-    var wtab = wk.length ? '<table class="rp-t rp-why"><thead><tr><th>사유</th><th>건수</th><th>비중</th></tr></thead><tbody>' + wk.map(function (k) {
-      return '<tr><th>' + esc(k) + '</th><td>' + why[k] + '</td><td class="barc"><span class="wb"><i style="width:' + Math.round(why[k] / wt * 100) + '%"></i></span>' + pct(why[k] / wt) + '</td></tr>';
-    }).join('') + '<tr class="sum"><th>합계</th><td>' + wt + '</td><td>100%</td></tr></tbody></table>' : '<div class="empty-state small">선택 기간에 실패·무효 통화가 없습니다</div>';
-    // 담당자별
-    var byOp = {}; calls.forEach(function (k) { if (k.day < R.a || k.day > R.b) return; (byOp[k.by || '미지정'] = byOp[k.by || '미지정'] || []).push(k); });
-    var ops = Object.keys(byOp).sort(function (a, b) { return byOp[b].length - byOp[a].length; });
-    var otab = ops.length ? '<table class="rp-t"><thead><tr><th>담당자</th><th>통화</th><th>연결</th><th>성공</th><th>연결률</th><th>전환율</th></tr></thead><tbody>' + ops.map(function (o) {
-      var s = repSum(byOp[o]); return '<tr><th>' + esc(o) + '</th><td>' + s.call + '</td><td>' + s.conn + '</td><td class="g">' + s.win + '</td><td>' + pct(s.connR) + '</td><td><b>' + pct(s.winR) + '</b></td></tr>';
-    }).join('') + '</tbody></table>' : '<div class="empty-state small">기록 없음</div>';
-    var dlt = T.call && Y.call ? (T.winR - Y.winR) * 100 : null;
-    var cm = [
-      '선택 기간 통화 ' + P.call + '건 · 연결 ' + P.conn + '건(연결률 ' + pct(P.connR) + ') · 성공 ' + P.win + '건(전환율 ' + pct(P.winR) + ')',
-      '총 DB ' + db.length + '명 중 ' + touched + '명 진행(진행률 ' + (db.length ? pct(touched / db.length) : '–') + ') · 미진행 ' + (db.length - touched) + '명',
-      '오늘 ' + T.call + '콜 · 성공 ' + T.win + '건 · 전환율 ' + pct(T.winR) + (dlt != null ? ' (직전 영업일 대비 ' + (dlt >= 0 ? '+' : '') + dlt.toFixed(1) + '%p)' : ''),
-      wk.length ? '주요 실패 사유: ' + wk[0] + ' ' + pct(why[wk[0]] / wt) : ''
-    ].filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
-    h += '<div class="rp-2"><section class="rp-sec"><h3>실패 · 무효 사유 <span class="muted small">선택 기간</span></h3>' + wtab + '</section>' +
-      '<section class="rp-sec"><h3>담당자별 <span class="muted small">선택 기간</span></h3>' + otab + '<h3 style="margin-top:18px">운영 코멘트</h3><ul class="rp-cm">' + cm + '</ul>' +
-      '<textarea class="inp rp-note" id="rp-note" rows="3" placeholder="추가 코멘트(인쇄에 함께 나옴 · 저장 안 됨)">' + esc(R.note || '') + '</textarea></section></div>';
+    // 거절 사유(전환 X)
+    var why = P.why, wl = TM_WHY.concat(why['미선택'] ? ['미선택'] : []), wt = P.lose;
+    var wtab = '<table class="rp-t rp-why"><thead><tr><th>사유</th><th>건수</th><th>비중</th></tr></thead><tbody>' + wl.map(function (k) {
+      var n = why[k] || 0;
+      return '<tr><th>' + esc(k) + '</th><td>' + n + '</td><td class="barc"><span class="wb"><i style="width:' + (wt ? Math.round(n / wt * 100) : 0) + '%"></i></span>' + (wt ? pct(n / wt) : '–') + '</td></tr>';
+    }).join('') + '<tr class="sum"><th>합계</th><td>' + wt + '</td><td>' + (wt ? '100%' : '–') + '</td></tr></tbody></table>';
+    h += '<section class="rp-sec rp-whysec"><h3>거절 사유 <span class="muted small">전환 X · 선택 기간</span></h3>' + wtab + '</section>';
     return h;
   }
   VIEW.report = {
@@ -3574,7 +3627,6 @@ table td,table th{border-color:var(--line)}
       $('#view').innerHTML = '<div class="toolbar rp-tool"><label class="field"><span>시작</span><input class="inp" type="date" id="rp-a" value="' + esc(R.a) + '" max="' + t + '"></label>' +
         '<label class="field"><span>끝</span><input class="inp" type="date" id="rp-b" value="' + esc(R.b) + '" max="' + t + '"></label>' +
         '<div class="seg" role="group">' + [['m0', '이번 달'], ['d7', '최근 7일'], ['d30', '최근 30일'], ['all', '전체']].map(function (x) { return '<button type="button" data-act="rp-pre" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-        '<label class="field"><span>보고 대상</span><input class="inp" id="rp-to" value="' + esc(R.to) + '"></label>' +
         '<button type="button" class="btn primary" data-act="rp-print">인쇄 · PDF 저장</button></div>' +
         '<article class="rp" id="rp"></article>';
       this.update();
@@ -3584,7 +3636,7 @@ table td,table th{border-color:var(--line)}
       if (S.mode === 'loading') { el.innerHTML = '<div class="empty-state"><b>불러오는 중</b></div>'; return; }
       var R = repRange(), t = today();
       el.innerHTML = '<header class="rp-hd"><div><b>케닷 CRM</b><span>TM REPORT</span></div><em>가치차림 창업 세미나</em></header>' +
-        '<div class="rp-meta"><span>보고 대상 <b>' + esc(R.to) + '</b></span><span>보고일 <b>' + md(t) + '</b></span><span>대상 기간 <b>' + esc(R.a) + ' ~ ' + esc(R.b) + '</b></span><span>작성 <b>' + esc(opName() || '케닷 CRM') + '</b></span></div>' +
+        '<div class="rp-meta"><span>보고일 <b>' + md(t) + '</b></span><span>대상 기간 <b>' + esc(R.a) + ' ~ ' + esc(R.b) + '</b></span></div>' +
         repBody();
     }
   };
@@ -3615,6 +3667,33 @@ table td,table th{border-color:var(--line)}
     VIEW.report.mount();
   };
   ACT['rp-print'] = function () { window.print(); };
+  ACT['tg-pick'] = function (el) {
+    var id = el.dataset.id, k = el.dataset.k, v = el.dataset.v, c = C()[id]; if (!c) return;
+    if (!S.tg || S.tg.id !== id) S.tg = { id: id, call: '', na: '', cons: '', conv: '', why: '' };
+    var st = S.tg, naN = tmTags(c).filter(function (t) { return t.call === '부재'; }).length;
+    st[k] = st[k] === v && k !== 'call' ? '' : v;
+    if (k === 'call') {
+      if (v === '부재') { st.cons = '부재'; st.conv = ''; st.why = ''; st.na = naN >= 1 ? '2차' : '1차'; }
+      else if (v === '기타') { st.cons = '기타'; st.conv = ''; st.why = ''; st.na = ''; }
+      else { if (st.cons === '부재' || st.cons === '기타') st.cons = ''; st.na = ''; }
+    }
+    if (k === 'conv' && st.conv !== 'X') st.why = '';
+    renderDrawer();
+  };
+  ACT['dr-full'] = function () { S.drFull = !S.drFull; renderDrawer(); };
+  ACT['tg-save'] = function (el) {
+    var id = el.dataset.id, st = S.tg; if (!st || st.id !== id || !writable()) return;
+    var t = { at: now(), by: opName(), call: st.call, na: st.call === '부재' ? (st.na === '2차' ? 2 : 1) : 0, cons: st.cons, conv: st.call === '연결' ? st.conv : '', why: st.conv === 'X' ? st.why : '' };
+    S.tg = null;
+    edit(id, function (c) { (c.tmr = c.tmr || []).push(t); logPush(c, 'TM', 'TM 태그 · ' + tmTagText(t)); }, 'TM 태그 「' + tmTagText(t) + '」 저장', true);
+  };
+  ACT['tg-del'] = function (el) {
+    var id = el.dataset.id, i = +el.dataset.i, c0 = C()[id]; if (!c0 || !writable()) return;
+    var t = (c0.tmr || [])[i]; if (!t) return;
+    openModal({ type: 'confirm', title: 'TM 태그 지우기', body: '<b>' + esc(mdt(t.at)) + ' · ' + esc(tmTagText(t)) + '</b> 태그를 지울까요?', yes: '지우기', danger: true, onYes: function () {
+      edit(id, function (c) { (c.tmr || []).splice(i, 1); }, 'TM 태그를 지웠습니다', true);
+    } });
+  };
   ACT.open = function (el) { closeModal(); openDrawer(el.dataset.id); };
   ACT['close-drawer'] = closeDrawer;
   ACT['edit-toggle'] = function () { S.drawerEdit = !S.drawerEdit; renderDrawer(); };

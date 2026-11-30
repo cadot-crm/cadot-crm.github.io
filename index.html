@@ -806,7 +806,7 @@ table td,table th{border-color:var(--line)}
           b.onclick = function () { sb.auth.signOut().then(function () { location.reload(); }); };
           document.body.appendChild(b);
         }
-        sb.rpc('my_role').then(function (r2) { window.CADOT_ROLE = (r2 && r2.data) || 'admin'; resolve(session); }, function () { window.CADOT_ROLE = 'admin'; resolve(session); });
+        sb.rpc('my_role').then(function (r2) { window.CADOT_ROLE = (r2 && r2.data) || 'admin'; document.documentElement.classList.add('role-ready'); resolve(session); }, function () { window.CADOT_ROLE = 'admin'; document.documentElement.classList.add('role-ready'); resolve(session); });
       });
     }
     function start() { sb.auth.getSession().then(function (r) { check(r.data.session); }); }
@@ -975,6 +975,7 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
 #staff-acc{margin-bottom:16px}.sa-t{margin-bottom:14px}.sa-t td{padding:10px;border-bottom:1px solid var(--line)}.sa-act{text-align:right;white-space:nowrap}.sa-act .btn{margin-left:6px}
 .sa-new{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-radius:12px;background:var(--sunk)}.sa-new b{margin-right:4px;font-size:13px}.sa-new .inp{width:170px}.sa-new select.inp{width:100px}
 .rail .brand span,.rail-foot label,#demo-btn{display:none!important}
+html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 </style>
 </head>
 <body>
@@ -4578,5 +4579,6 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
 })();
 
 </script>
+<script>if (!window.UND_SB) document.documentElement.classList.add('role-ready');</script>
 </body>
 </html>

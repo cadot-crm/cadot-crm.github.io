@@ -977,6 +977,20 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
 .rail .brand span,.rail-foot label,#demo-btn{display:none!important}
 html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 #top-sub{display:none!important}.top{background:var(--paper)!important;box-shadow:0 1px 0 var(--line)}
+.tl-tool{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px}.tl-tool .field{flex:none;width:auto}.tl-tool .inp{width:160px}
+.tl-strip-p{margin-bottom:14px;padding:14px 18px}.tl-strip{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;align-items:end}
+.tl-d{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;cursor:pointer;padding:4px 0;border-radius:10px;font:inherit}
+.tl-d i{display:block;width:60%;min-height:2px;border-radius:4px 4px 0 0;background:#c9d6f5}.tl-d b{font-size:12px;font-weight:600;color:var(--ink);min-height:15px}
+.tl-d span{font-size:10.5px;color:var(--mute)}.tl-d:hover{background:#f3f6fa}.tl-d.on i{background:var(--accent)}.tl-d.on span{color:var(--accent);font-weight:700}
+.tl-w .tl-h{padding:16px 6px 10px;border-bottom:2px solid var(--ink)}
+.tl-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.tl-t th{background:#121a2e;color:#fff;font-weight:600;font-size:11.5px;padding:9px 8px;white-space:nowrap;text-align:center}
+.tl-t td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}.tl-t td.c{text-align:center}
+.tl-t tr{cursor:pointer}.tl-t tr:hover td{filter:brightness(.97)}
+.tl-t tr.o td{background:#eaf8f1}.tl-t tr.x td{background:#fdf1f2}
+.tl-t tr.o td.cv{background:#c9efdc;color:#0c8f68;font-weight:700}.tl-t tr.x td.cv{background:#f9d4d8;color:#c92a35;font-weight:700}
+.tl-k{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}.tl-k.new{background:#e9f0ff;color:var(--accent)}.tl-k.chg{background:#fff4e0;color:#b97400}
+.tl-t .mm{max-width:260px}
 </style>
 </head>
 <body>
@@ -1350,13 +1364,14 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 
   var RESULTS = CT0.callResults;
   function isTM() { return window.CADOT_ROLE === 'tm'; }
-  var VIEWS_T = { today: '오늘', customers: '고객', report: '보고서', calendar: '캘린더', call: '통화', sms: '문자', manual: '매뉴얼', settings: '설정' };
+  var VIEWS_T = { today: '오늘', customers: '고객', report: '보고서', tmlog: '작업 로그', calendar: '캘린더', call: '통화', sms: '문자', manual: '매뉴얼', settings: '설정' };
   var ICON = {
     today: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="m15 16 2 2 4-4"/></svg>',
     customers: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3.2 3-5 5.5-5s4.8 1.8 5.5 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.4c1.6.6 2.7 2.2 3 4.6"/></svg>',
     calendar: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h3M13.5 13h3M7.5 16.5h3"/></svg>',
     call: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>',
     sms: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
+    tmlog: '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     report: '<svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg>',
     manual: '<svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 13h8M8 16.5h6"/></svg>',
     settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
@@ -1391,7 +1406,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
   /** 연습 모드와 상관없이 실제 저장소에 쓸 수 있는가(가져오기 · 문구 편집) */
   function realWritable() { return S.canWrite && (S.mode === 'shared' || S.mode === 'local'); }
   function canEditContent() { return realWritable() && !isTM(); }
-  var TM_VIEWS = { customers: 1, report: 1 };
+  var TM_VIEWS = { customers: 1, report: 1, tmlog: 1 };
   function navKeys() { return Object.keys(VIEWS_T).filter(function (k) { return !isTM() || TM_VIEWS[k]; }); }
   function tmFix() { if (isTM() && !TM_VIEWS[S.view]) { S.view = 'customers'; try { history.replaceState(null, '', '#customers'); } catch (e) { } return true; } return false; }
 
@@ -1727,9 +1742,9 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
       calendar: vis ? '<i class="num">' + vis + '</i>' : ''
     };
     $('#nav').innerHTML = navKeys().map(function (k) {
-      return '<button type="button" data-act="nav" data-view="' + k + '"' + (k === 'report' ? ' class="navsub"' : '') + (S.view === k ? ' aria-current="page"' : '') + '>' + ICON[k] + '<span>' + VIEWS_T[k] + '</span><span class="badge">' + (badge[k] || '') + '</span></button>';
+      return '<button type="button" data-act="nav" data-view="' + k + '"' + (k === 'report' || k === 'tmlog' ? ' class="navsub"' : '') + (S.view === k ? ' aria-current="page"' : '') + '>' + ICON[k] + '<span>' + VIEWS_T[k] + '</span><span class="badge">' + (badge[k] || '') + '</span></button>';
     }).join('');
-    $('#tabbar').innerHTML = navKeys().filter(function (k) { return k !== 'report' || isTM(); }).map(function (k) {
+    $('#tabbar').innerHTML = navKeys().filter(function (k) { return (k !== 'report' && k !== 'tmlog') || isTM(); }).map(function (k) {
       return '<button type="button" data-act="nav" data-view="' + k + '"' + (S.view === k ? ' aria-current="page"' : '') + '>' + ICON[k] + '<span>' + VIEWS_T[k] + '</span>' + (k === 'today' && l ? '<span class="dotn">' + l + '</span>' : '') + '</button>';
     }).join('');
     renderMode();
@@ -3832,6 +3847,49 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
   });
   (function () { var m0 = VIEW.settings.mount; VIEW.settings.mount = function () { m0.apply(this, arguments); staffPanel(); }; })();
 
+  function tmLogRows() {
+    var out = [];
+    list().forEach(function (x) {
+      var c = x.c, tg = tmTags(c).slice().sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+      tg.forEach(function (t, i) { out.push({ c: c, t: t, prev: i ? tg[i - 1] : null, n: i + 1 }); });
+    });
+    return out.sort(function (a, b) { return a.t.at < b.t.at ? 1 : -1; });
+  }
+  function tmCallTxt(t) { return t.call === '부재' ? '부재 ' + (t.na === 2 ? '2차' : '1차') : t.call || ''; }
+  VIEW.tmlog = {
+    mount: function () {
+      if (!S.tlDay) S.tlDay = today();
+      $('#view').innerHTML = '<div class="toolbar tl-tool"><label class="field"><span>날짜</span><input class="inp" type="date" id="tl-day" value="' + esc(S.tlDay) + '" max="' + today() + '"></label>' +
+        '<div class="seg" role="group"><button type="button" data-act="tl-day" data-v="0">오늘</button><button type="button" data-act="tl-day" data-v="-1">어제</button></div></div><div id="tl-body"></div>';
+      this.update();
+    },
+    update: function () {
+      var box = $('#tl-body'); if (!box) { this.mount(); return; }
+      var day = S.tlDay || today(), all = tmLogRows(), rows = all.filter(function (r) { return L.dayOf(r.t.at) === day; });
+      // 최근 14일 작업량
+      var strip = '', mx = 1, days = [];
+      for (var i = 13; i >= 0; i--) { var d = L.addDays(today(), -i), n = all.filter(function (r) { return L.dayOf(r.t.at) === d; }).length; days.push([d, n]); if (n > mx) mx = n; }
+      strip = days.map(function (x) { var dt = L.parse(x[0]); return '<button type="button" class="tl-d' + (x[0] === day ? ' on' : '') + '" data-act="tl-pick" data-v="' + x[0] + '" title="' + md(x[0]) + ' ' + x[1] + '건"><b class="num">' + (x[1] || '') + '</b><i style="height:' + Math.round(x[1] / mx * 46) + 'px"></i><span class="num">' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</span></button>'; }).join('');
+      var cust = {}, s = { tot: rows.length, first: 0, chg: 0, conn: 0, na: 0, o: 0, x: 0 };
+      rows.forEach(function (r) { cust[r.c.id] = 1; if (r.prev) s.chg++; else s.first++; if (r.t.call === '연결') s.conn++; if (r.t.call === '부재') s.na++; if (r.t.conv === 'O') s.o++; if (r.t.conv === 'X') s.x++; });
+      var dt = L.parse(day);
+      var head = '<div class="dh tl-h"><b class="dh-d">' + String(dt.getFullYear()).slice(2) + '.' + String(dt.getMonth() + 1).padStart(2, '0') + '.' + String(dt.getDate()).padStart(2, '0') + '</b><span class="dh-w">' + L.WD[dt.getDay()] + '</span>' +
+        '<span class="dh-t">작업 <b>' + s.tot + '</b>건 · 고객 <b>' + Object.keys(cust).length + '</b>명</span>' +
+        [['첫 태그', s.first], ['변경', s.chg], ['연결', s.conn], ['부재', s.na], ['성공(O)', s.o, 'ok'], ['실패(X)', s.x, 'bad']].map(function (v) { return '<span class="dh-i' + (v[2] ? ' ' + v[2] : '') + (v[1] ? '' : ' z') + '">' + v[0] + ' <b>' + v[1] + '</b></span>'; }).join('') + '</div>';
+      var tb = rows.slice().reverse().map(function (r, i) {
+        var t = r.t, c = r.c, cls = t.conv === 'O' ? 'o' : t.conv === 'X' ? 'x' : t.call === '부재' ? 'na' : '';
+        return '<tr class="' + cls + '" data-act="open" data-id="' + esc(c.id) + '"><td class="num c">' + (i + 1) + '</td><td class="num">' + esc(L.timeOf(t.at)) + '</td><td><b>' + esc(c.name || '(이름 없음)') + '</b></td>' +
+          '<td class="c"><span class="tl-k ' + (r.prev ? 'chg' : 'new') + '">' + (r.prev ? '변경' : '첫 태그') + '</span></td><td class="num">' + phoneDisp(c.phone) + '</td>' +
+          '<td class="c">' + esc(tmCallTxt(t)) + '</td><td class="c">' + esc(t.cons || '') + '</td><td class="c cv">' + esc(t.conv || '') + '</td><td class="c">' + esc(t.why || '') + '</td>' +
+          '<td class="muted small">' + (r.prev ? esc(tmTagText(r.prev)) + ' → ' : '') + esc(tmTagText(t)) + '</td><td class="mmc"><span class="mm">' + esc(c.memo || '') + '</span></td><td class="muted small">' + esc(t.by || '') + '</td></tr>';
+      }).join('');
+      box.innerHTML = '<div class="panel tl-strip-p"><div class="tl-strip">' + strip + '</div></div>' +
+        '<div class="tablewrap lst2 tl-w">' + head + (rows.length ? '<table class="tl-t"><thead><tr><th>순번</th><th>시각</th><th>고객</th><th>구분</th><th>연락처</th><th>콜결과</th><th>상담결과</th><th>전환</th><th>거절사유</th><th>바뀐 내용</th><th>메모</th><th>작업자</th></tr></thead><tbody>' + tb + '</tbody></table>'
+          : '<div class="empty-state small">이 날 저장한 TM 태그가 없습니다</div>') + '</div>';
+    }
+  };
+  document.addEventListener('change', function (ev) { if (ev.target.id === 'tl-day' && S.view === 'tmlog') { S.tlDay = ev.target.value || today(); VIEW.tmlog.mount(); } });
+
   // ---------------------------------------------------------------- 보기 전환
   function setView(v) {
     if (!VIEW[v]) v = 'today';
@@ -3852,6 +3910,8 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
     VIEW.report.mount();
   };
   ACT['rp-print'] = function () { window.print(); };
+  ACT['tl-day'] = function (el) { S.tlDay = L.addDays(today(), +el.dataset.v); VIEW.tmlog.mount(); };
+  ACT['tl-pick'] = function (el) { S.tlDay = el.dataset.v; VIEW.tmlog.mount(); };
   ACT['sa-pw'] = function (el) {
     var id = el.dataset.id, pw = window.prompt(id + ' 계정의 새 비밀번호 (8자 이상)');
     if (pw == null) return; if (pw.length < 8) { toast('비밀번호는 8자 이상'); return; }

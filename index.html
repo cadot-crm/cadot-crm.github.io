@@ -971,7 +971,7 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
   .rail{border-radius:0;margin:0;height:auto}
 }
 @media print{.rail{display:none!important}}
-.adc2 b{font-weight:600;color:var(--ink);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adc2 b,.adc2 a{font-weight:600;color:var(--ink);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}.adc2 a:hover{color:var(--accent);text-decoration:underline}.adc2 a i{font-style:normal;color:var(--accent);font-size:11px}
 #staff-acc{margin-bottom:16px}.sa-t{margin-bottom:14px}.sa-t td{padding:10px;border-bottom:1px solid var(--line)}.sa-act{text-align:right;white-space:nowrap}.sa-act .btn{margin-left:6px}
 .sa-new{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-radius:12px;background:var(--sunk)}.sa-new b{margin-right:4px;font-size:13px}.sa-new .inp{width:170px}.sa-new select.inp{width:100px}
 .rail .brand span,.rail-foot label,#demo-btn{display:none!important}
@@ -1986,15 +1986,18 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
         if (c.rsv && c.rsv.date) p += '<span class="pill rsv">예약 ' + esc(md(c.rsv.date)) + '</span>';
         return p;
       }
-      // 광고 이름 → 광고 문구(헤드라인). 새 광고는 이름 자체를 문구로 짓기 때문에 없으면 이름 그대로
-      var AD_COPY = { '광고1_공감형 v3': '가게 없이 1년, 사장 먼저 해보기', '광고2_증명형 v3': '가게 없이 주문 1,250건, 비결은?', '광고3_신뢰형 v3': '창업 전, 1년 먼저 해보세요',
-        '광고1_공감형': '가게 없이 1년, 사장 먼저', '광고2_증명형': '가게 없이 주문 1,250건', '광고3_신뢰형': '창업 전, 1년 먼저 해보세요' };
+      // 광고(세트 A/B · 광고 이름) → [광고 제목, 메타 광고 미리보기 링크] — 2026-11-30 Graph API preview_shareable_link. 모르는 광고는 메이랩 페이지 광고 라이브러리로
+      var AD_MAP = { 'B · 광고1_공감형 v3': ['가게 없이 1년, 사장 먼저 해보기', 'https://fb.me/1U6HHkzBWaSC9ZU'], 'A · 광고1_공감형 v3': ['가게 없이 1년, 사장 먼저 해보기', 'https://fb.me/2A9iO0d4MmXBUzO'], 'B · 광고3_신뢰형 v3': ['창업 전, 1년 먼저 해보세요', 'https://fb.me/1UvxmY8I9vUjshy'], 'A · 광고3_신뢰형 v3': ['창업 전, 1년 먼저 해보세요', 'https://fb.me/1V5ZWncPO54yVo9'], 'B · 광고2_증명형 v3': ['가게 없이 주문 1,250건, 비결은?', 'https://fb.me/2jgXNGTORhe0VnI'], 'A · 광고2_증명형 v3': ['가게 없이 주문 1,250건, 비결은?', 'https://fb.me/29o4nfvJwGpRAEi'], 'B · 광고3_신뢰형': ['1년 해보고 결정하세요', 'https://fb.me/24hZtDK0aensR3F'], 'A · 광고3_신뢰형': ['1년 해보고 결정하세요', 'https://fb.me/27yeURcCkskwmfF'], 'B · 광고2_증명형': ['가게 없이 주문 1,250건', 'https://fb.me/1U9NZKTnbhLhpLX'], 'A · 광고2_증명형': ['가게 없이 주문 1,250건', 'https://fb.me/2QNjxSx4ZX1Qp8v'], 'B · 광고1_공감형': ['가게 없이 1년, 사장 먼저', 'https://fb.me/2Lg5GBidOsAzgHR'], 'A · 광고1_공감형': ['가게 없이 1년, 사장 먼저', 'https://fb.me/2Np8wyYKH9KaUHu'], '식빵샌드위치_광고3_커리큘럼형': ['10종 보고 6종 직접 실습', 'https://fb.me/1YnIaBP07jsWCuu'], '식빵샌드위치_광고1_메뉴형': ['창업 메뉴 10종, 하루에', 'https://fb.me/237Be0aOibQWKiw'], '식빵샌드위치_광고2_강사형': ['전문점 대표 출신 강사님', 'https://fb.me/2v0ZLtN1CftBErF'] };
+      var AD_LIB = 'https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=KR&view_all_page_id=208087266766039';
       function adCell(c) {
         var a = String(c.metaAd || ''), parts = a.split(' · ').filter(Boolean);
-        if (!a) return '<span class="adc2">' + esc(c.src || '—') + '</span>';
-        var nm = parts.length > 3 ? parts[3] : parts.slice(-1)[0] || '', copy = AD_COPY[nm] || nm.replace(/^광고\d+_/, '');
-        var pf = /인스타/.test(parts[0]) ? '인스타' : /페이스북/.test(parts[0]) ? '페이스북' : (parts[0] || '');
-        return '<span class="adc2" title="' + esc(a) + '"><b>' + esc(copy) + '</b><em>' + esc(pf) + '</em></span>';
+        if (!a) return '<span class="adc2"><b>' + esc(c.src || '—') + '</b></span>';
+        var ni = -1; parts.forEach(function (x, i) { if (ni < 0 && /광고\d+_/.test(x)) ni = i; });
+        var nm = ni >= 0 ? parts[ni] : '', set = ni > 0 && /^[A-Z]$/.test(parts[ni - 1]) ? parts[ni - 1] : '';
+        var hit = AD_MAP[(set ? set + ' · ' : '') + nm] || AD_MAP[nm] || null;
+        var title = hit ? hit[0] : (nm.replace(/^.*광고\d+_/, '') || '광고'), url = hit ? hit[1] : AD_LIB;
+        var pf = /인스타/.test(parts[0]) ? '인스타그램' : /페이스북/.test(parts[0]) ? '페이스북' : (parts[0] || '');
+        return '<span class="adc2" title="' + esc(a) + '"><a href="' + esc(url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + esc(title) + ' <i>↗</i></a><em>' + esc(pf) + (set ? ' · ' + set + '세트' : '') + '</em></span>';
       }
       function memoCell(c) {
         var cs = (c.calls || []).filter(function (k) { return k && k.note && k.note !== ST_NOTE && k.note !== '목록에서 예약'; });

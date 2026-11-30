@@ -1388,7 +1388,9 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
   /** 연습 모드와 상관없이 실제 저장소에 쓸 수 있는가(가져오기 · 문구 편집) */
   function realWritable() { return S.canWrite && (S.mode === 'shared' || S.mode === 'local'); }
   function canEditContent() { return realWritable() && !isTM(); }
-  function navKeys() { return Object.keys(VIEWS_T).filter(function (k) { return !(isTM() && k === 'settings'); }); }
+  var TM_VIEWS = { customers: 1, report: 1 };
+  function navKeys() { return Object.keys(VIEWS_T).filter(function (k) { return !isTM() || TM_VIEWS[k]; }); }
+  function tmFix() { if (isTM() && !TM_VIEWS[S.view]) { S.view = 'customers'; try { history.replaceState(null, '', '#customers'); } catch (e) { } return true; } return false; }
 
   // ---------------------------------------------------------------- 파생
   var D = {};
@@ -1693,6 +1695,7 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
     renderDrawerSafe();
   }
   function viewRefresh() {
+    if (tmFix()) { pendingMount = true; renderNav(); }
     if (isEditing($('#view'))) { pendingView = true; return; }
     pendingView = false;
     if (pendingMount) { pendingMount = false; remount(); } else VIEW[S.view].update();
@@ -1723,7 +1726,7 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
     $('#nav').innerHTML = navKeys().map(function (k) {
       return '<button type="button" data-act="nav" data-view="' + k + '"' + (k === 'report' ? ' class="navsub"' : '') + (S.view === k ? ' aria-current="page"' : '') + '>' + ICON[k] + '<span>' + VIEWS_T[k] + '</span><span class="badge">' + (badge[k] || '') + '</span></button>';
     }).join('');
-    $('#tabbar').innerHTML = navKeys().filter(function (k) { return k !== 'report'; }).map(function (k) {
+    $('#tabbar').innerHTML = navKeys().filter(function (k) { return k !== 'report' || isTM(); }).map(function (k) {
       return '<button type="button" data-act="nav" data-view="' + k + '"' + (S.view === k ? ' aria-current="page"' : '') + '>' + ICON[k] + '<span>' + VIEWS_T[k] + '</span>' + (k === 'today' && l ? '<span class="dotn">' + l + '</span>' : '') + '</button>';
     }).join('');
     renderMode();
@@ -2345,7 +2348,7 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
   }
   VIEW.settings = {
     mount: function () {
-      if (isTM()) { setView('today'); return; }
+      if (isTM()) { setView('customers'); return; }
       var s = S.settings, ro = !(S.demo || S.canWrite) || S.mode === 'loading' ? ' disabled' : '';
       var f = function (k, label, ph) { return '<label class="field"><span>' + label + '</span><input data-set="' + k + '" value="' + esc(s[k] || '') + '" placeholder="' + esc(ph || '') + '"' + ro + '></label>'; };
       var slots = s.slots.map(function (sl, i) {
@@ -3825,13 +3828,14 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
 
   // ---------------------------------------------------------------- 보기 전환
   function setView(v) {
-    if (!VIEW[v] || (isTM() && v === 'settings')) v = 'today';
+    if (!VIEW[v]) v = 'today';
+    if (isTM() && !TM_VIEWS[v]) v = 'customers';
     S.view = v; UI.view = v; saveUI();
     try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch (e) { }
     mountView(); renderNav();
     window.scrollTo(0, 0);
   }
-  function mountView() { deriveAll(); pendingMount = false; VIEW[S.view].mount(); }
+  function mountView() { tmFix(); deriveAll(); pendingMount = false; VIEW[S.view].mount(); }
 
   // ---------------------------------------------------------------- 이벤트
   var ACT = {};

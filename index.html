@@ -3802,11 +3802,11 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
           (s.me ? '' : '<button class="btn sm danger" data-act="sa-del" data-id="' + esc(s.id) + '">지우기</button>') + '</td></tr>';
       }).join('');
       b.innerHTML = '<table class="list2 sa-t"><thead><tr><th>아이디</th><th>이름</th><th>권한</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' +
-        '<form class="sa-new" id="sa-new" autocomplete="off"><b>새 계정</b>' +
-        '<input class="inp" name="id" placeholder="아이디 (영문·숫자)" autocomplete="off" required>' +
-        '<input class="inp" name="name" placeholder="이름 (예: TM 대행사)">' +
-        '<input class="inp" name="pw" type="password" placeholder="비밀번호 8자 이상" autocomplete="new-password" required minlength="8">' +
-        '<select class="inp" name="role"><option value="tm">TM</option><option value="admin">관리자</option></select>' +
+        '<form class="sa-new" id="sa-new" autocomplete="off" method="post" action="#" onsubmit="return false"><b>새 계정</b>' +
+        '<input class="inp" name="sid" placeholder="아이디 (영문·숫자)" autocomplete="off" required>' +
+        '<input class="inp" name="sname" placeholder="이름 (예: TM 대행사)">' +
+        '<input class="inp" name="spw" type="password" placeholder="비밀번호 8자 이상" autocomplete="new-password" required minlength="8">' +
+        '<select class="inp" name="srole"><option value="tm">TM</option><option value="admin">관리자</option></select>' +
         '<button class="btn primary" type="submit">계정 만들기</button><span class="muted small" id="sa-msg"></span></form>';
     });
   }
@@ -3818,8 +3818,8 @@ html,body{background:var(--paper)!important;color:var(--ink);font-family:var(--k
     });
   }
   document.addEventListener('submit', function (ev) {
-    if (ev.target.id !== 'sa-new') return; ev.preventDefault();
-    var e = ev.target.elements; saUpsert(e.namedItem('id').value, e.namedItem('pw').value, e.namedItem('name').value, e.namedItem('role').value);
+    if (ev.target.getAttribute('id') !== 'sa-new') return; ev.preventDefault();
+    var e = ev.target.elements; var btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true; saUpsert(e.namedItem('sid').value, e.namedItem('spw').value, e.namedItem('sname').value, e.namedItem('srole').value, function () { btn.disabled = false; });
   });
   (function () { var m0 = VIEW.settings.mount; VIEW.settings.mount = function () { m0.apply(this, arguments); staffPanel(); }; })();
 

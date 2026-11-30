@@ -2327,8 +2327,8 @@ table td,table th{border-color:var(--line)}
     }).join('') : '<div class="tl-item"><span></span><span class="muted">아직 기록이 없습니다</span><span></span></div>') + '</div></div>';
     var del = writable() ? '<button class="btn danger sm" data-act="del-open" data-id="' + id + '" style="align-self:flex-start">고객 삭제</button>' : '';
     var memoBox = '<div class="dsec"><h3>메모</h3><div class="pad"><textarea class="tgmemo" data-f="memo" placeholder="통화 내용 · 특이사항"' + ro + '>' + esc(c.memo || '') + '</textarea></div></div>';
-    var more = '<button type="button" class="linkbtn drmore" data-act="dr-full">' + (S.drFull ? '▲ 상세 닫기' : '▼ 상세 열기 — 예약 · 문자 · 기본 정보 · 기록') + '</button>';
-    $('#drawer').innerHTML = head + '<div class="dr-body">' + tmTagBlock(c) + (S.drFull ? next + quick + basic + rsv + visit + order + close + tlHtml + del : memoBox) + more + '</div>';
+    var more = '<button type="button" class="linkbtn drmore" data-act="dr-full" data-id="' + esc(c.id) + '">' + (S.drFull === c.id ? '▲ 상세 닫기' : '▼ 상세 열기 — 예약 · 문자 · 기본 정보 · 기록') + '</button>';
+    $('#drawer').innerHTML = head + '<div class="dr-body">' + tmTagBlock(c) + (S.drFull === c.id ? next + quick + basic + rsv + visit + close + tlHtml + del : memoBox) + more + '</div>';
     smsSync(id);
   }
   function timeline(c) {
@@ -3680,7 +3680,7 @@ table td,table th{border-color:var(--line)}
     if (k === 'conv' && st.conv !== 'X') st.why = '';
     renderDrawer();
   };
-  ACT['dr-full'] = function () { S.drFull = !S.drFull; renderDrawer(); };
+  ACT['dr-full'] = function (el) { S.drFull = S.drFull === el.dataset.id ? null : el.dataset.id; renderDrawer(); };
   ACT['tg-save'] = function (el) {
     var id = el.dataset.id, st = S.tg; if (!st || st.id !== id || !writable()) return;
     var t = { at: now(), by: opName(), call: st.call, na: st.call === '부재' ? (st.na === '2차' ? 2 : 1) : 0, cons: st.cons, conv: st.call === '연결' ? st.conv : '', why: st.conv === 'X' ? st.why : '' };

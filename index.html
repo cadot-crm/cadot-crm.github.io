@@ -2077,8 +2077,9 @@ window.CadotAdv = (function(){
   function realWritable() { return S.canWrite && (S.mode === 'shared' || S.mode === 'local'); }
   function canEditContent() { return realWritable() && !isTM(); }
   var TM_VIEWS = { customers: 1, report: 1, tmlog: 1 };
-  function navKeys() { return Object.keys(VIEWS_T).filter(function (k) { return !isTM() || TM_VIEWS[k]; }); }
-  function tmFix() { if (isTM() && !TM_VIEWS[S.view]) { S.view = 'customers'; try { history.replaceState(null, '', '#customers'); } catch (e) { } return true; } return false; }
+  function navKeys() { return Object.keys(VIEWS_T).filter(function (k) { return k !== 'today' && (!isTM() || TM_VIEWS[k]); }); }
+  function tmFix() { if (S.view === 'today') { S.view = isTM() ? 'customers' : 'ads'; try { history.replaceState(null, '', '#' + S.view); } catch (e) { } }
+  if (isTM() && !TM_VIEWS[S.view]) { S.view = 'customers'; try { history.replaceState(null, '', '#customers'); } catch (e) { } return true; } return false; }
 
   // ---------------------------------------------------------------- 파생
   var D = {};
@@ -4638,6 +4639,7 @@ window.CadotAdv = (function(){
   // ---------------------------------------------------------------- 보기 전환
   function setView(v) {
     if (!VIEW[v]) v = 'today';
+    if (v === 'today') v = isTM() ? 'customers' : 'ads';
     if (isTM() && !TM_VIEWS[v]) v = 'customers';
     S.view = v; UI.view = v; saveUI();
     try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch (e) { }

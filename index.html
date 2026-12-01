@@ -1367,6 +1367,13 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 .adv .tag.s small,.adv td small.dim{font-size:10.5px}
 .adv.noanim>*,.adv.noanim .kpi,.adv.noanim .box::before,.adv.noanim .cv:not(.bad),.adv.noanim .bar i,.adv.noanim #adv-trend{animation:none!important}
 
+.adv .pp-list{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto;margin-top:2px}
+.adv .pp-li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:8px;cursor:pointer;font:inherit;color:var(--t1)}
+.adv .pp-li:hover{background:#f3f6fa}
+.adv .pp-li b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adv .pp-li span{font-size:12px;color:var(--t2);text-align:right}
+.adv .pp-li em{grid-column:1/3;font-style:normal;font-size:11px;color:var(--t3)}
+
 .adv .bar2 .btn{margin-left:4px}
 </style>
 <script>
@@ -1395,11 +1402,18 @@ window.CadotAdv = (function(){
   function won(v){return n0(v)+'원'}
   function custs(){var S=window.UNDApp&&window.UNDApp.S;var m=(S&&(S.demo||S.customers))||{};return Object.keys(m).map(function(k){return m[k]}).filter(Boolean)}
   function day(s){return String(s||'').replace(' ','T').slice(0,10)}
+  function okAt(c){
+    var tg=(c.tmr||[]).filter(function(t){return t&&t.at&&t.conv==='O'}).sort(function(a,b){return a.at<b.at?-1:1});
+    if(tg.length){var t=tg[tg.length-1];return {at:t.at,by:t.by||'',how:'TM 태그 성공'}}
+    var ks=(c.calls||[]).filter(function(k){return k&&k.at&&(k.res==='1:1상담'||(k.res==='예약확정'&&k.note!=='예약 변경'))}).sort(function(a,b){return a.at<b.at?-1:1});
+    if(ks.length){var k=ks[ks.length-1];return {at:k.at,by:k.by||'',how:k.res}}
+    return {at:'',by:'',how:''};
+  }
   function tagOf(c){try{return window.CadotTag?window.CadotTag(c):null}catch(_){return null}}
 
   function agg(r){
     var inR=function(d){return d>=r.s&&d<=r.e};
-    var o={meta:{spend:0,imp:0,clk:0,clkAll:0,lead:0,byA:{},byD:{}},crm:{inn:0,meta:0,etc:0,inv:0,conn:0,na:0,none:0,pos:0,neg:0,ok:0,rsv:0,att:0,con:0,why:{},byD:{}}};
+    var o={meta:{spend:0,imp:0,clk:0,clkAll:0,lead:0,byA:{},byD:{}},crm:{inn:0,meta:0,etc:0,inv:0,conn:0,na:0,none:0,pos:0,neg:0,ok:0,rsv:0,att:0,con:0,why:{},byD:{},okList:[]}};
     if(AD&&AD.meta)AD.meta.days.forEach(function(x){
       if(!inR(x.d))return;
       ['spend','imp','clk','clkAll','lead'].forEach(function(k){o.meta[k]+=+x[k]||0});
@@ -1414,7 +1428,7 @@ window.CadotAdv = (function(){
       var t=tagOf(c);
       if(!t)o.crm.none++;else if(t.call==='연결')o.crm.conn++;else if(t.call==='부재')o.crm.na++;
       if(t&&t.cons==='긍정')o.crm.pos++; if(t&&t.cons==='부정')o.crm.neg++;
-      if(t&&t.conv==='O')o.crm.ok++;
+      if(t&&t.conv==='O'){o.crm.ok++;var ok=okAt(c);o.crm.okList.push({id:c.id,nm:c.name||'(이름 없음)',at:ok.at,by:ok.by,how:ok.how})}
       if(t&&t.conv==='X'&&t.why)o.crm.why[t.why]=(o.crm.why[t.why]||0)+1;
       if(c.rsv&&c.rsv.date&&c.visit!=='취소')o.crm.rsv++;
       if(c.visit==='참석')o.crm.att++;
@@ -1515,6 +1529,8 @@ window.CadotAdv = (function(){
     POP['k-conn']={t:'TM 통화 연결',v:n0(o.crm.conn)+'명',calc:'광고비 '+won(o.spend)+' ÷ 연결 '+o.crm.conn,goal:'연결 1명에 '+(o.crm.conn?won(cpc):'—')+' · 직전 기간 '+p.crm.conn+'명',sub:'최근 통화 결과',rows:POP['f-conn'].rows,unit:'명',src:'CRM'};
     POP['k-ok']={t:'예약·상담 성공',v:n0(o.crm.ok)+'명',calc:'광고비 '+won(o.spend)+' ÷ 성공 '+o.crm.ok,goal:'성공 1명에 '+(o.crm.ok?won(cpo):'—')+' · 직전 기간 '+p.crm.ok+'명',sub:'단계별 인원',rows:POP['f-ok'].rows,unit:'명',src:'CRM'};
     list.forEach(function(x){var b=x.b;POP['a-'+x.k]={t:esc(x.a.name||x.k),v:won(b.spend),calc:esc(x.a.set||''),goal:'신청 '+b.lead+'건 · 1건에 '+(b.lead?won(b.spend/b.lead):'—'),sub:'숫자',rows:[['노출',b.imp],['링크 클릭',b.clk],['메타 신청',b.lead]],unit:'',src:src}});
+    o.crm.okList.sort(function(a,b){return (b.at||'')<(a.at||'')?-1:1});
+    POP['f-ok'].list=o.crm.okList; POP['k-ok'].list=o.crm.okList;
     window.CADOT_POP=POP;
     return {html:h,sig:JSON.stringify([PER,o.leads,o.crm.conn,o.crm.ok,o.crm.na,upd])};
   }
@@ -1576,6 +1592,9 @@ window.CadotAdv = (function(){
     if(d.calc)h+='<div class="pp-calc"><span>계산</span>'+d.calc+'<em>'+d.goal+'</em></div>';
     h+='<div class="pp-sub">'+d.sub+'</div><div class="pp-rows">'+(d.rows.length?d.rows.map(function(r){
       return '<div class="pp-r"><span class="l">'+r[0]+'</span><span class="b"><i style="width:'+Math.max(2,r[1]/mx*100)+'%"></i></span><span class="v num">'+fmt(r[1],d.dec)+'<small>'+d.unit+'</small></span></div>'}).join(''):'<div class="dim" style="font-size:12px">이 기간 기록 없음</div>')+'</div>';
+    if(d.list){h+='<div class="pp-sub">성공한 고객 '+d.list.length+'명 · 최근 성공 순 · 누르면 고객 카드</div><div class="pp-list">'+(d.list.length?d.list.map(function(x){
+      var at=x.at?String(x.at).replace('T',' ').slice(5,16).replace('-','/'):'시점 기록 없음';
+      return '<button type="button" class="pp-li" data-act="open" data-id="'+esc(x.id)+'"><b>'+esc(x.nm)+'</b><span class="num">'+esc(at)+'</span><em>'+esc([x.how,x.by].filter(Boolean).join(' · '))+'</em></button>'}).join(''):'<div class="dim" style="font-size:12px">이 기간 성공 고객 없음</div>')+'</div>'}
     if(d.note)h+='<div class="pp-note">'+d.note+'</div>';
     if(d.src)h+='<div class="pp-src"><i></i>'+d.src+'</div>';
     return h;

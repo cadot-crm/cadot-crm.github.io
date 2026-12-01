@@ -1002,6 +1002,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 .tl-t tr.o td.cv{background:#c9efdc;color:#0c8f68;font-weight:700}.tl-t tr.x td.cv{background:#f9d4d8;color:#c92a35;font-weight:700}
 .tl-k{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}.tl-k.new{background:#e9f0ff;color:var(--accent)}.tl-k.chg{background:#fff4e0;color:#b97400}
 .tl-t .mm{max-width:260px}
+.tcall{color:var(--accent);font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -1966,6 +1967,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
         '<div class="toolbar">' +
         '<input class="inp" id="f-q" type="search" placeholder="이름 · 번호 · 메모" value="' + esc(f.q) + '" aria-label="고객 찾기">' +
         '<div class="seg" role="group" aria-label="처리">' + ['all', '지연', '오늘', '예정'].map(function (k) { return '<button type="button" data-act="f-flag" data-v="' + k + '" aria-pressed="' + (f.flag === k) + '">' + (k === 'all' ? '전체' : k === '오늘' ? '재연락' : k) + '</button>'; }).join('') + '</div>' +
+        '<div class="seg" role="group" aria-label="진행">' + [['all', '전체'], ['mine', '내 진행'], ['today', '오늘 통화']].map(function (k) { return '<button type="button" data-act="f-mine" data-v="' + k[0] + '" aria-pressed="' + (fMine() === k[0]) + '">' + k[1] + (k[0] === 'today' ? ' <b id="f-tdn"></b>' : '') + '</button>'; }).join('') + '</div>' +
         '<div class="seg" role="group" aria-label="상담결과">' + [['all', '전체'], ['긍정', '긍정'], ['부정', '부정']].map(function (k) { return '<button type="button" data-act="f-cons" data-v="' + k[0] + '" aria-pressed="' + ((f.cons || 'all') === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
         (f.imp ? '<span class="fchip">가져온 묶음' + (h ? ' · ' + esc(mdt(h.at)) + ' · ' + h.n + '명' : '') + '<button type="button" data-act="f-imp-clear" aria-label="묶음만 보기 끝">×</button></span>' : '') +
         '<span class="muted small" id="f-count"></span></div><div id="cust-list"></div>';
@@ -1977,12 +1979,17 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
       var rows = list().filter(function (x) {
         if (f.imp && x.c.imp !== f.imp) return false;
         if (f.flag !== 'all' && x.d.flag !== f.flag) return false;
+        if (fMine() === 'mine' && !firstTouch(x.c, true)) return false;
+        if (fMine() === 'today' && !touchedOn(x.c, L.dayOf(now()), isTM())) return false;
         if (f.cons && f.cons !== 'all') { var ct = custTagOf(x.c); if (!ct || ct.cons !== f.cons) return false; }
         if (q) { var hay = ((x.c.name || '') + ' ' + (x.c.phone || '') + ' ' + (x.c.memo || '') + ' ' + (x.c.email || '')).toLowerCase().replace(/-/g, ''); if (hay.indexOf(q) < 0) return false; }
         return true;
       }).sort(byInDay);
       var all = list();
-      $('#f-count').textContent = rows.length + '명 · 지연 ' + all.filter(function (x) { return x.d.flag === '지연'; }).length + ' · 재연락 ' + all.filter(function (x) { return x.d.flag === '오늘'; }).length;
+      var tdy = L.dayOf(now()), mineOnly = isTM() || fMine() === 'mine';
+      if ($('#f-tdn')) $('#f-tdn').textContent = all.filter(function (x) { return touchedOn(x.c, tdy, isTM()); }).length;
+      var calls = all.filter(function (x) { var a = firstTouch(x.c, mineOnly); return a && L.dayOf(a) === tdy; }).length;
+      $('#f-count').innerHTML = '<b class="tcall" title="오늘 처음 진행한 고객 수 · 한 사람당 1콜(다음 날 다시 걸어도 처음 진행한 날에만 셈)">오늘 콜 ' + calls + '</b> · ' + rows.length + '명 · 지연 ' + all.filter(function (x) { return x.d.flag === '지연'; }).length + ' · 재연락 ' + all.filter(function (x) { return x.d.flag === '오늘'; }).length;
       if (S.mode === 'loading') { $('#cust-list').innerHTML = '<div class="panel"><div class="empty-state"><b>고객을 불러오는 중</b></div></div>'; return; }
       if (!all.length) { $('#cust-list').innerHTML = emptyStore(); return; }
       if (!rows.length) { $('#cust-list').innerHTML = '<div class="panel"><div class="empty-state"><b>조건에 맞는 고객이 없습니다</b><button class="btn sm" data-act="f-reset">필터 풀기</button></div></div>'; return; }
@@ -3649,6 +3656,19 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
     return null;
   }
   function tmTags(c) { return (c.tmr || []).filter(function (t) { return t && t.at && t.call; }); }
+  function fMine() { return S.f.mine || (isTM() ? 'mine' : 'all'); }
+  function firstTouch(c, mine) {
+    var me = opName(), best = '';
+    var take = function (at, by) { if (!at || (mine && by !== me)) return; if (!best || at < best) best = at; };
+    (c.tmr || []).forEach(function (t) { if (t && t.call) take(t.at, t.by); });
+    (c.calls || []).forEach(function (k) { if (k && k.res && !REP_SKIP[k.note]) take(k.at, k.by); });
+    return best;
+  }
+  function touchedOn(c, day, mine) {
+    var me = opName(), hit = function (at, by) { return at && L.dayOf(at) === day && (!mine || by === me); };
+    return (c.tmr || []).some(function (t) { return t && t.call && hit(t.at, t.by); }) ||
+      (c.calls || []).some(function (k) { return k && k.res && !REP_SKIP[k.note] && hit(k.at, k.by); });
+  }
   function custTagOf(c) {
     var t = tmTags(c).slice(-1)[0]; if (t) return t;
     var cs = (c.calls || []).filter(function (k) { return k && k.at && k.res && !REP_SKIP[k.note]; });
@@ -4397,6 +4417,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
       .then(done, done);
   };
   ACT['f-cons'] = function (el) { S.f.cons = el.dataset.v; $$('[data-act="f-cons"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.f.cons)); }); VIEW.customers.update(); };
+  ACT['f-mine'] = function (el) { S.f.mine = el.dataset.v; $$('[data-act="f-mine"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.f.mine)); }); VIEW.customers.update(); };
   ACT['f-reset'] = function () { S.f = { q: '', flag: 'all', grp: 'all', staff: 'all', imp: '' }; VIEW.customers.mount(); };
   ACT['f-imp-clear'] = function () { S.f.imp = ''; VIEW.customers.mount(); };
   MODAL.sem = function (m) {

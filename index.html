@@ -730,7 +730,11 @@ table td,table th{border-color:var(--line)}
 .tsb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);background:var(--surface,#fff);border-radius:8px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}
 .tsb b{font-size:14px}.tsb span{font-size:12px;color:var(--mute)}.tsb em{font-style:normal;font-size:11px;color:var(--mute);margin-top:4px}
 .tsb:hover:not(:disabled){border-color:var(--accent,#0955f9);background:#f5f8ff}.tsb:disabled{opacity:.4;cursor:not-allowed}
-.tsb.ts-관심{border-top:3px solid #0955f9}.tsb.ts-예약{border-top:3px solid #12a150}.tsb.ts-부재{border-top:3px solid #e08a00}
+.tsb.tsc0{border-top:3px solid #0955f9}.tsb.tsc1{border-top:3px solid #12a150}.tsb.tsc2{border-top:3px solid #e08a00}.tsb.tsc3{border-top:3px solid #7a4cc2}.tsb.tsc4{border-top:3px solid #5b6472}
+.ts3{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}.tssec h3{display:flex;justify-content:space-between;align-items:center}.tsedit{font-size:12px;font-weight:500;color:var(--accent,#0955f9)}
+.tsed{display:flex;flex-direction:column;gap:14px;max-height:62vh;overflow:auto}.tse{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.tse-h{display:grid;grid-template-columns:140px 1fr auto;gap:8px}.tse-b{width:100%;font:inherit;font-size:13px;line-height:1.6;resize:vertical}.tse-n{text-align:right}
+@media (max-width:600px){.tse-h{grid-template-columns:1fr 1fr}.tse-h .btn{grid-column:1/-1}}
 .tsto,.tsdup,.tspre{display:block}.tsto{margin-bottom:8px}.tsdup{color:#c0392b;font-weight:600;margin-bottom:8px}
 .tspre{white-space:pre-wrap;background:#f5f6f8;border:1px solid var(--line);border-radius:6px;padding:12px;font-size:13px;line-height:1.6}
 .tgmemo{width:100%;min-height:120px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:6px;resize:vertical}
@@ -1647,7 +1651,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
         }, function () { });
         db.collection('content').onSnapshot(function (snap) {
           var o = {}, om = {};
-          snap.docs.forEach(function (d) { var v = d.data(); if (v && v.v !== undefined && EDITABLE.indexOf(d.id) >= 0) { o[d.id] = clone(v.v); om[d.id] = { at: v.at || '', by: v.by || '' }; } });
+          snap.docs.forEach(function (d) { var v = d.data(); if (v && v.v !== undefined && (EDITABLE.indexOf(d.id) >= 0 || d.id === 'tmsms')) { o[d.id] = clone(v.v); om[d.id] = { at: v.at || '', by: v.by || '' }; } });
           Object.keys(Store.local).forEach(function (p) {
             if (p.indexOf('content/') !== 0) return;
             var k = p.slice(8), b = Store.local[p];
@@ -3722,13 +3726,14 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
     { code: '예약', label: '예약 링크', desc: '날짜 고르는 예약 링크', body: '[케닷] 안녕하세요!\n말씀드린 예약 링크 보내드려요!\n\n아래에서 편하신 날짜·시간을 골라 주세요\n' + TM_LINK.rsv + '\n\n예약 확정 후 변경을 원하시면\n' + TM_REPLY + '에게 연락 주세요!' },
     { code: '부재', label: '부재 안내', desc: '연결 안 된 분께', body: '[케닷] 안녕하세요!\n창업 과정 신청해 주셔서 연락드렸는데 통화가 안 됐어요\n조금 뒤에 다시 전화드릴게요!\n\n[홈페이지]\n' + TM_LINK.home + '\n\n[케닷 조윤화 대표 인스타]\n' + TM_LINK.insta + '\n\n궁금한 점은 상담봇에게 편하게 물어보세요!\n' + TM_LINK.bot + '' }
   ];
+  function tmList() { var o = OVR.tmsms; return Array.isArray(o) && o.length ? o : TM_SMS; }
   function tmSmsText(c, t) { return t.body.replace(/\{고객명\}/g, c.name || '고객'); }
   function tmSmsLast(c, code) { return (c.sms || []).filter(function (k) { return k.code === code && k.st !== '취소'; }).slice(-1)[0]; }
   function tmSmsBlock(c) {
     var w = writable();
-    return '<div class="dsec tssec"><h3>문자 보내기</h3><div class="pad"><div class="ts3">' + TM_SMS.map(function (t) {
+    return '<div class="dsec tssec"><h3>문자 보내기' + (canEditContent() ? '<button type="button" class="linkbtn tsedit" data-act="tse-open">수정 · 추가</button>' : '') + '</h3><div class="pad"><div class="ts3">' + tmList().map(function (t, i) {
       var l = tmSmsLast(c, t.code);
-      return '<button type="button" class="tsb ts-' + t.code + '" data-act="ts-pick" data-id="' + esc(c.id) + '" data-code="' + t.code + '"' + (w ? '' : ' disabled') + '>' +
+      return '<button type="button" class="tsb tsc' + (i % 5) + '" data-act="ts-pick" data-id="' + esc(c.id) + '" data-code="' + esc(t.code) + '"' + (w ? '' : ' disabled') + '>' +
         '<b>' + esc(t.label) + '</b><span>' + esc(t.desc) + '</span>' +
         '<em>' + (l ? esc(mdt(l.at)) + ' 보냄' : '보낸 적 없음') + '</em></button>';
     }).join('') + '</div></div></div>';
@@ -3963,7 +3968,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
     renderDrawer();
   };
   ACT['ts-pick'] = function (el) {
-    var id = el.dataset.id, c = C()[id], t = TM_SMS.filter(function (x) { return x.code === el.dataset.code; })[0];
+    var id = el.dataset.id, c = C()[id], t = tmList().filter(function (x) { return x.code === el.dataset.code; })[0];
     if (!c || !t || !writable()) return;
     var txt = tmSmsText(c, t), ph = String(c.phone || '').replace(/[^0-9]/g, '');
     if (/\{[^}]+\}/.test(txt)) { toast('문구에 빈 칸 {…}이 있어 보낼 수 없습니다'); return; }
@@ -3979,7 +3984,41 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
         smsSend(c, t.code, txt).then(function (r) { if (!r.ok) toast('보내기 실패 — ' + r.msg); });
       } });
   };
-  ACT['dr-full'] = function (el) { S.drFull = S.drFull === el.dataset.id ? null : el.dataset.id; renderDrawer(); };
+  function tseRead() {
+    var m = S.modal; if (!m || m.type !== 'tmsms') return;
+    $$('#modal .tse').forEach(function (el) {
+      var i = +el.dataset.i, t = m.list[i]; if (!t) return;
+      t.label = el.querySelector('.tse-l').value.trim(); t.desc = el.querySelector('.tse-d').value.trim(); t.body = el.querySelector('.tse-b').value;
+    });
+  }
+  MODAL.tmsms = function (m) {
+    return mh('문자 문구 수정 · 추가', '고객 카드의 「문자 보내기」 버튼') + '<div class="mb tsed">' + m.list.map(function (t, i) {
+      return '<div class="tse" data-i="' + i + '"><div class="tse-h"><input class="inp tse-l" value="' + esc(t.label || '') + '" placeholder="버튼 이름(예: 관심 고객)" maxlength="12"><input class="inp tse-d" value="' + esc(t.desc || '') + '" placeholder="한 줄 설명" maxlength="24">' +
+        '<button type="button" class="btn sm danger" data-act="tse-del" data-i="' + i + '">삭제</button></div>' +
+        '<textarea class="inp tse-b" rows="9" placeholder="보낼 문구 — 이모티콘은 ?로 깨집니다">' + esc(t.body || '') + '</textarea><div class="muted small tse-n">' + String(t.body || '').length + '자</div></div>';
+    }).join('') + '<button type="button" class="btn" data-act="tse-add">+ 문자 추가</button></div>' +
+      '<footer><button type="button" class="btn" data-act="tse-reset">기본 문구로</button><span style="flex:1"></span><button type="button" class="btn" data-act="modal-close">닫기</button><button type="button" class="btn primary" data-act="tse-save">저장</button></footer>';
+  };
+  ACT['tse-open'] = function () { if (!canEditContent()) { toast('관리자만 문구를 바꿀 수 있습니다'); return; } openModal({ type: 'tmsms', title: '문자 문구', wide: true, list: clone(tmList()) }); };
+  ACT['tse-add'] = function () { tseRead(); S.modal.list.push({ code: '', label: '', desc: '', body: '[케닷] 안녕하세요!\n' }); renderModal(); var b = $$('#modal .tse-l'); if (b.length) b[b.length - 1].focus(); };
+  ACT['tse-del'] = function (el) { tseRead(); S.modal.list.splice(+el.dataset.i, 1); renderModal(); };
+  ACT['tse-reset'] = function () { S.modal.list = clone(TM_SMS); renderModal(); toast('기본 문구를 불러왔습니다 — 저장해야 반영됩니다'); };
+  ACT['tse-save'] = function () {
+    tseRead();
+    var list = S.modal.list, seen = {}, bad = '';
+    list.forEach(function (t) {
+      if (!t.label) bad = bad || '버튼 이름이 빈 문자가 있습니다';
+      else if (!t.body.trim()) bad = bad || '「' + t.label + '」 문구가 비어 있습니다';
+      else if (seen[t.label]) bad = bad || '버튼 이름 「' + t.label + '」이 겹칩니다';
+      else if (/[\uD800-\uDFFF\u2600-\u27BF]/.test(t.body)) bad = bad || '「' + t.label + '」에 이모티콘이 있습니다 — 문자에서 ?로 깨집니다';
+      seen[t.label] = 1;
+    });
+    if (!list.length) bad = '문자가 하나도 없습니다';
+    if (bad) { toast(bad); return; }
+    var out = list.map(function (t) { var d = TM_SMS.filter(function (x) { return x.label === t.label; })[0]; return { code: t.code || (d && d.code) || t.label, label: t.label, desc: t.desc, body: t.body }; });
+    closeModal();
+    setContent('tmsms', out, '문자 문구를 저장했습니다');
+  };  ACT['dr-full'] = function (el) { S.drFull = S.drFull === el.dataset.id ? null : el.dataset.id; renderDrawer(); };
   ACT['tg-save'] = function (el) {
     var id = el.dataset.id, st = S.tg; if (!st || st.id !== id || !writable()) return;
     var t = { at: now(), by: opName(), call: st.call, na: st.call === '부재' ? (st.na === '2차' ? 2 : 1) : 0, cons: st.cons, conv: st.call === '연결' ? st.conv : '', why: st.conv === 'X' ? st.why : '' };

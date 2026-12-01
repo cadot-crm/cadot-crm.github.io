@@ -1004,6 +1004,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 .tl-t .mm{max-width:260px}
 .tcall{color:var(--accent);font-weight:700;font-size:13px}
 </style>
+<style>.fday{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer}.fday svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}.fday input{border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);outline:0}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -2604,7 +2605,8 @@ window.CadotAdv = (function(){
         '<div class="toolbar">' +
         '<input class="inp" id="f-q" type="search" placeholder="이름 · 번호 · 메모" value="' + esc(f.q) + '" aria-label="고객 찾기">' +
         '<div class="seg" role="group" aria-label="처리">' + ['all', '지연', '오늘', '예정'].map(function (k) { return '<button type="button" data-act="f-flag" data-v="' + k + '" aria-pressed="' + (f.flag === k) + '">' + (k === 'all' ? '전체' : k === '오늘' ? '재연락' : k) + '</button>'; }).join('') + '</div>' +
-        '<div class="seg" role="group" aria-label="진행">' + [['all', '전체'], ['today', '오늘 통화']].map(function (k) { return '<button type="button" data-act="f-mine" data-v="' + k[0] + '" aria-pressed="' + (fMine() === k[0]) + '">' + k[1] + (k[0] === 'today' ? ' <b id="f-tdn"></b>' : '') + '</button>'; }).join('') + '</div>' +
+        '<div class="seg" role="group" aria-label="진행">' + [['all', '전체'], ['today', fDayLbl() + ' 통화']].map(function (k) { return '<button type="button" data-act="f-mine" data-v="' + k[0] + '" aria-pressed="' + (fMine() === k[0]) + '">' + k[1] + (k[0] === 'today' ? ' <b id="f-tdn"></b>' : '') + '</button>'; }).join('') + '</div>' +
+        '<label class="fday" title="날짜를 고르면 그날 통화한 고객과 그날 콜 수를 봅니다">' + ICON.calendar + '<input type="date" id="f-day" value="' + fDay() + '" max="' + L.dayOf(now()) + '" aria-label="통화 날짜"></label>' +
         '<div class="seg" role="group" aria-label="상담결과">' + [['all', '전체'], ['긍정', '긍정'], ['부정', '부정']].map(function (k) { return '<button type="button" data-act="f-cons" data-v="' + k[0] + '" aria-pressed="' + ((f.cons || 'all') === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
         (f.imp ? '<span class="fchip">가져온 묶음' + (h ? ' · ' + esc(mdt(h.at)) + ' · ' + h.n + '명' : '') + '<button type="button" data-act="f-imp-clear" aria-label="묶음만 보기 끝">×</button></span>' : '') +
         '<span class="muted small" id="f-count"></span></div><div id="cust-list"></div>';
@@ -2617,17 +2619,17 @@ window.CadotAdv = (function(){
         if (f.imp && x.c.imp !== f.imp) return false;
         if (f.flag !== 'all' && x.d.flag !== f.flag) return false;
         if (isTM() && tmOld(x.c)) return false;
-        if (fMine() === 'today' && !touchedOn(x.c, L.dayOf(now()), isTM())) return false;
+        if (fMine() === 'today' && !touchedOn(x.c, fDay(), isTM())) return false;
         if (f.cons && f.cons !== 'all') { var ct = custTagOf(x.c); if (!ct || ct.cons !== f.cons) return false; }
         if (q) { var hay = ((x.c.name || '') + ' ' + (x.c.phone || '') + ' ' + (x.c.memo || '') + ' ' + (x.c.email || '')).toLowerCase().replace(/-/g, ''); if (hay.indexOf(q) < 0) return false; }
         return true;
       }).sort(byInDay);
       var all = list();
-      var tdy = L.dayOf(now()), mineOnly = isTM();
+      var tdy = fDay(), mineOnly = isTM();
       if (isTM()) all = all.filter(function (x) { return !tmOld(x.c); });
       if ($('#f-tdn')) $('#f-tdn').textContent = all.filter(function (x) { return touchedOn(x.c, tdy, isTM()); }).length;
       var calls = all.filter(function (x) { var a = firstTouch(x.c, mineOnly); return a && L.dayOf(a) === tdy; }).length;
-      $('#f-count').innerHTML = '<b class="tcall" title="오늘 처음 진행한 고객 수 · 한 사람당 1콜(다음 날 다시 걸어도 처음 진행한 날에만 셈)">오늘 콜 ' + calls + '</b> · ' + rows.length + '명 · 지연 ' + all.filter(function (x) { return x.d.flag === '지연'; }).length + ' · 재연락 ' + all.filter(function (x) { return x.d.flag === '오늘'; }).length;
+      $('#f-count').innerHTML = '<b class="tcall" title="그날 처음 진행한 고객 수 · 한 사람당 1콜(다음 날 다시 걸어도 처음 진행한 날에만 셈)">' + fDayLbl() + ' 콜 ' + calls + '</b> · ' + rows.length + '명 · 지연 ' + all.filter(function (x) { return x.d.flag === '지연'; }).length + ' · 재연락 ' + all.filter(function (x) { return x.d.flag === '오늘'; }).length;
       if (S.mode === 'loading') { $('#cust-list').innerHTML = '<div class="panel"><div class="empty-state"><b>고객을 불러오는 중</b></div></div>'; return; }
       if (!all.length) { $('#cust-list').innerHTML = emptyStore(); return; }
       if (!rows.length) { $('#cust-list').innerHTML = '<div class="panel"><div class="empty-state"><b>조건에 맞는 고객이 없습니다</b><button class="btn sm" data-act="f-reset">필터 풀기</button></div></div>'; return; }
@@ -4295,6 +4297,8 @@ window.CadotAdv = (function(){
   }
   function tmTags(c) { return (c.tmr || []).filter(function (t) { return t && t.at && t.call; }); }
   var TM_START = '2026-12-01';
+  function fDay() { return S.f.day || L.dayOf(now()); }
+  function fDayLbl() { var d = fDay(); return d === L.dayOf(now()) ? '오늘' : (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
   function fMine() { return S.f.mine === 'today' ? 'today' : 'all'; }
   function tmOld(c) { var a = firstTouch(c, false); return !!a && L.dayOf(a) < TM_START; }
   function firstTouch(c, mine) {
@@ -5292,6 +5296,7 @@ window.CadotAdv = (function(){
     if (t.dataset.set) { S.settings[t.dataset.set] = t.value.trim(); saveSettings('저장했습니다'); return; }
     if (t.dataset.slot) { S.settings.slots[+t.dataset.slot][t.dataset.k] = t.checked; saveSettings('예약 시간을 바꿨습니다'); return; }
     if (t.dataset.post) { S.settings.posts[+t.dataset.post][t.dataset.k] = t.value.trim(); saveSettings('추천 글을 저장했습니다'); return; }
+    if (t.id === 'f-day') { S.f.day = t.value && t.value !== L.dayOf(now()) ? t.value : ''; S.f.mine = 'today'; VIEW.customers.mount(); return; }
     if (t.id === 'f-grp') { S.f.grp = t.value; VIEW.customers.update(); return; }
     if (t.id === 'f-staff') { S.f.staff = t.value; VIEW.customers.update(); return; }
     if (t.id === 'call-cid') { pickCall(t.value); VIEW.call.update(); return; }

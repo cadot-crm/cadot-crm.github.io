@@ -1966,8 +1966,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
         '<div class="toolbar">' +
         '<input class="inp" id="f-q" type="search" placeholder="이름 · 번호 · 메모" value="' + esc(f.q) + '" aria-label="고객 찾기">' +
         '<div class="seg" role="group" aria-label="처리">' + ['all', '지연', '오늘', '예정'].map(function (k) { return '<button type="button" data-act="f-flag" data-v="' + k + '" aria-pressed="' + (f.flag === k) + '">' + (k === 'all' ? '전체' : k === '오늘' ? '재연락' : k) + '</button>'; }).join('') + '</div>' +
-        sel('f-grp', [['all', '모든 단계'], ['tm', 'TM 01–07'], ['rsv', '예약 08–10'], ['visit', '참석·계약 11–12'], ['order', '결제·배송 13–15'], ['end', '끝 90–99']], f.grp, 'class="inp" id="f-grp" aria-label="단계"') +
-        sel('f-staff', [['all', '모든 담당']].concat(staff().map(function (s) { return [s, s]; })), f.staff, 'class="inp" id="f-staff" aria-label="담당"') +
+        '<div class="seg" role="group" aria-label="상담결과">' + [['all', '전체'], ['긍정', '긍정'], ['부정', '부정']].map(function (k) { return '<button type="button" data-act="f-cons" data-v="' + k[0] + '" aria-pressed="' + ((f.cons || 'all') === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
         (f.imp ? '<span class="fchip">가져온 묶음' + (h ? ' · ' + esc(mdt(h.at)) + ' · ' + h.n + '명' : '') + '<button type="button" data-act="f-imp-clear" aria-label="묶음만 보기 끝">×</button></span>' : '') +
         '<span class="muted small" id="f-count"></span></div><div id="cust-list"></div>';
       this.update();
@@ -1978,8 +1977,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
       var rows = list().filter(function (x) {
         if (f.imp && x.c.imp !== f.imp) return false;
         if (f.flag !== 'all' && x.d.flag !== f.flag) return false;
-        if (f.grp !== 'all' && x.d.group !== f.grp) return false;
-        if (f.staff !== 'all' && x.c.tm !== f.staff && x.c.consult !== f.staff) return false;
+        if (f.cons && f.cons !== 'all') { var ct = custTagOf(x.c); if (!ct || ct.cons !== f.cons) return false; }
         if (q) { var hay = ((x.c.name || '') + ' ' + (x.c.phone || '') + ' ' + (x.c.memo || '') + ' ' + (x.c.email || '')).toLowerCase().replace(/-/g, ''); if (hay.indexOf(q) < 0) return false; }
         return true;
       }).sort(byInDay);
@@ -3651,6 +3649,12 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
     return null;
   }
   function tmTags(c) { return (c.tmr || []).filter(function (t) { return t && t.at && t.call; }); }
+  function custTagOf(c) {
+    var t = tmTags(c).slice(-1)[0]; if (t) return t;
+    var cs = (c.calls || []).filter(function (k) { return k && k.at && k.res && !REP_SKIP[k.note]; });
+    for (var i = cs.length - 1; i >= 0; i--) { var m = callToTag(cs[i]); if (m) return m; }
+    return null;
+  }
   function repCalls() {
     var out = [];
     list().forEach(function (x) {
@@ -4392,6 +4396,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
       }, function () { st('갱신 실패 — 인터넷 연결 확인'); toast('갱신 실패 — 인터넷 연결 확인'); })
       .then(done, done);
   };
+  ACT['f-cons'] = function (el) { S.f.cons = el.dataset.v; $$('[data-act="f-cons"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.f.cons)); }); VIEW.customers.update(); };
   ACT['f-reset'] = function () { S.f = { q: '', flag: 'all', grp: 'all', staff: 'all', imp: '' }; VIEW.customers.mount(); };
   ACT['f-imp-clear'] = function () { S.f.imp = ''; VIEW.customers.mount(); };
   MODAL.sem = function (m) {

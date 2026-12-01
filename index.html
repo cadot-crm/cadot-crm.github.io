@@ -726,6 +726,13 @@ table td,table th{border-color:var(--line)}
 }
 
 .tgsec .pad{display:flex;flex-direction:column;gap:8px}
+.ts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tsb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);background:var(--surface,#fff);border-radius:8px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.tsb b{font-size:14px}.tsb span{font-size:12px;color:var(--mute)}.tsb em{font-style:normal;font-size:11px;color:var(--mute);margin-top:4px}
+.tsb:hover:not(:disabled){border-color:var(--accent,#0955f9);background:#f5f8ff}.tsb:disabled{opacity:.4;cursor:not-allowed}
+.tsb.ts-관심{border-top:3px solid #0955f9}.tsb.ts-예약{border-top:3px solid #12a150}.tsb.ts-부재{border-top:3px solid #e08a00}
+.tsto,.tsdup,.tspre{display:block}.tsto{margin-bottom:8px}.tsdup{color:#c0392b;font-weight:600;margin-bottom:8px}
+.tspre{white-space:pre-wrap;background:#f5f6f8;border:1px solid var(--line);border-radius:6px;padding:12px;font-size:13px;line-height:1.6}
 .tgmemo{width:100%;min-height:120px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line);border-radius:6px;resize:vertical}
 .drmore{align-self:center;margin:6px 0 14px;font-size:13px;color:var(--mute)}
 .tgrow{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center}.tgrow>span{font-size:12px;color:var(--mute)}
@@ -2489,7 +2496,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
     var del = writable() ? '<button class="btn danger sm" data-act="del-open" data-id="' + id + '" style="align-self:flex-start">고객 삭제</button>' : '';
     var memoBox = '<div class="dsec"><h3>메모</h3><div class="pad"><textarea class="tgmemo" data-f="memo" placeholder="통화 내용 · 특이사항"' + ro + '>' + esc(c.memo || '') + '</textarea></div></div>';
     var more = '<button type="button" class="linkbtn drmore" data-act="dr-full" data-id="' + esc(c.id) + '">' + (S.drFull === c.id ? '▲ 상세 닫기' : '▼ 상세 열기 — 예약 · 문자 · 기본 정보 · 기록') + '</button>';
-    $('#drawer').innerHTML = head + '<div class="dr-body">' + tmTagBlock(c) + (S.drFull === c.id ? next + quick + basic + rsv + visit + close + tlHtml + del : memoBox) + more + '</div>';
+    $('#drawer').innerHTML = head + '<div class="dr-body">' + tmTagBlock(c) + tmSmsBlock(c) + (S.drFull === c.id ? next + quick + basic + rsv + visit + close + tlHtml + del : memoBox) + more + '</div>';
     smsSync(id);
   }
   function timeline(c) {
@@ -3707,6 +3714,25 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
     }).join('') + '</div>' : '';
     return '<div class="dsec tgsec"><h3>TM 결과 태그</h3><div class="pad">' + form + hist + '</div></div>';
   }
+  // ---- TM 문자 3종(관심 · 예약 · 부재) — 고객 카드에서 바로 보냄, 보내기 전 확인 (2026-12-01 사용자 요청)
+  var TM_LINK = { bot: 'https://consult.gachicharim.com', home: 'https://maywrap.com/', insta: 'https://www.instagram.com/catering_com/', rsv: 'https://book.gachicharim.com' };
+  var TM_REPLY = '정미영 이사(010-5472-6641)';
+  var TM_SMS = [
+    { code: '관심', label: '관심 고객', desc: '케닷 소개 + 홈페이지', body: '[케닷] 안녕하세요 😊\n방금 통화 정말 반가웠어요!\n\n케닷은 가게 없이 1년 먼저 \'사장으로 살아보는\' 창업 과정이에요 🍱\n✔ 6주 기초 교육으로 기준 잡기\n✔ 실제 손님 주문으로 직접 운영해 보기\n\n🏠 홈페이지\n' + TM_LINK.home + '\n\n📸 케닷 조윤화 대표 인스타\n' + TM_LINK.insta + '\n\n💬 궁금한 점은 상담봇에게 편하게 물어보세요\n' + TM_LINK.bot + '' },
+    { code: '예약', label: '예약 링크', desc: '날짜 고르는 예약 링크', body: '[케닷] 안녕하세요 😊\n말씀드린 예약 링크 보내드려요!\n\n아래에서 편하신 날짜·시간을 골라 주세요 🗓️\n' + TM_LINK.rsv + '\n\n예약 확정 후 변경을 원하시면\n' + TM_REPLY + '에게 연락 주세요!' },
+    { code: '부재', label: '부재 안내', desc: '연결 안 된 분께', body: '[케닷] 안녕하세요 😊\n창업 과정 신청해 주셔서 연락드렸는데 통화가 안 됐어요 🥲\n조금 뒤에 다시 전화드릴게요!\n\n🏠 홈페이지\n' + TM_LINK.home + '\n\n📸 케닷 조윤화 대표 인스타\n' + TM_LINK.insta + '\n\n💬 궁금한 점은 상담봇에게 편하게 물어보세요\n' + TM_LINK.bot + '' }
+  ];
+  function tmSmsText(c, t) { return t.body.replace(/\{고객명\}/g, c.name || '고객'); }
+  function tmSmsLast(c, code) { return (c.sms || []).filter(function (k) { return k.code === code && k.st !== '취소'; }).slice(-1)[0]; }
+  function tmSmsBlock(c) {
+    var w = writable();
+    return '<div class="dsec tssec"><h3>문자 보내기</h3><div class="pad"><div class="ts3">' + TM_SMS.map(function (t) {
+      var l = tmSmsLast(c, t.code);
+      return '<button type="button" class="tsb ts-' + t.code + '" data-act="ts-pick" data-id="' + esc(c.id) + '" data-code="' + t.code + '"' + (w ? '' : ' disabled') + '>' +
+        '<b>' + esc(t.label) + '</b><span>' + esc(t.desc) + '</span>' +
+        '<em>' + (l ? esc(mdt(l.at)) + ' 보냄' : '보낸 적 없음') + '</em></button>';
+    }).join('') + '</div></div></div>';
+  }
   function pct(x) { return (Math.round(x * 1000) / 10).toFixed(1) + '%'; }
   function repRange() {
     var t = today();
@@ -3935,6 +3961,23 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
     }
     if (k === 'conv' && st.conv !== 'X') st.why = '';
     renderDrawer();
+  };
+  ACT['ts-pick'] = function (el) {
+    var id = el.dataset.id, c = C()[id], t = TM_SMS.filter(function (x) { return x.code === el.dataset.code; })[0];
+    if (!c || !t || !writable()) return;
+    var txt = tmSmsText(c, t), ph = String(c.phone || '').replace(/[^0-9]/g, '');
+    if (/\{[^}]+\}/.test(txt)) { toast('문구에 빈 칸 {…}이 있어 보낼 수 없습니다'); return; }
+    if (!/^01[0-9]{8,9}$/.test(ph)) { toast('휴대폰 번호가 아니라 보낼 수 없습니다'); return; }
+    var l = tmSmsLast(c, t.code), dup = l && Date.now() - new Date(l.at).getTime() < 864e5;
+    openModal({ type: 'confirm', title: '「' + t.label + '」 문자를 보낼까요?',
+      body: '<span class="tsto"><b>' + esc(c.name || '') + '</b> ' + esc(c.phone || '') + '</span>' +
+        (dup ? '<span class="tsdup">⚠ 같은 문자를 ' + esc(mdt(l.at)) + '에 이미 보냈습니다</span>' : '') +
+        '<span class="tspre">' + esc(txt) + '</span>',
+      yes: '보내기', onYes: function () {
+        if (!canSend()) { toast('연습 모드에서는 실제로 보내지 않습니다'); return; }
+        SMS[t.code] = SMS[t.code] || { code: t.code, name: '케닷', kind: '정보성' };
+        smsSend(c, t.code, txt).then(function (r) { if (!r.ok) toast('보내기 실패 — ' + r.msg); });
+      } });
   };
   ACT['dr-full'] = function (el) { S.drFull = S.drFull === el.dataset.id ? null : el.dataset.id; renderDrawer(); };
   ACT['tg-save'] = function (el) {

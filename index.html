@@ -3718,9 +3718,9 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
   var TM_LINK = { bot: 'https://consult.gachicharim.com', home: 'https://maywrap.com/', insta: 'https://www.instagram.com/catering_com/', rsv: 'https://book.gachicharim.com' };
   var TM_REPLY = '정미영 이사(010-5472-6641)';
   var TM_SMS = [
-    { code: '관심', label: '관심 고객', desc: '케닷 소개 + 홈페이지', body: '[케닷] 안녕하세요 😊\n방금 통화 정말 반가웠어요!\n\n케닷은 가게 없이 1년 먼저 \'사장으로 살아보는\' 창업 과정이에요 🍱\n✔ 6주 기초 교육으로 기준 잡기\n✔ 실제 손님 주문으로 직접 운영해 보기\n\n🏠 홈페이지\n' + TM_LINK.home + '\n\n📸 케닷 조윤화 대표 인스타\n' + TM_LINK.insta + '\n\n💬 궁금한 점은 상담봇에게 편하게 물어보세요\n' + TM_LINK.bot + '' },
-    { code: '예약', label: '예약 링크', desc: '날짜 고르는 예약 링크', body: '[케닷] 안녕하세요 😊\n말씀드린 예약 링크 보내드려요!\n\n아래에서 편하신 날짜·시간을 골라 주세요 🗓️\n' + TM_LINK.rsv + '\n\n예약 확정 후 변경을 원하시면\n' + TM_REPLY + '에게 연락 주세요!' },
-    { code: '부재', label: '부재 안내', desc: '연결 안 된 분께', body: '[케닷] 안녕하세요 😊\n창업 과정 신청해 주셔서 연락드렸는데 통화가 안 됐어요 🥲\n조금 뒤에 다시 전화드릴게요!\n\n🏠 홈페이지\n' + TM_LINK.home + '\n\n📸 케닷 조윤화 대표 인스타\n' + TM_LINK.insta + '\n\n💬 궁금한 점은 상담봇에게 편하게 물어보세요\n' + TM_LINK.bot + '' }
+    { code: '관심', label: '관심 고객', desc: '케닷 소개 + 홈페이지', body: '[케닷] 안녕하세요!\n방금 통화 정말 반가웠어요!\n\n케닷은 가게 없이 1년 먼저 \'사장으로 살아보는\' 창업 과정이에요\n- 6주 기초 교육으로 기준 잡기\n- 실제 손님 주문으로 직접 운영해 보기\n\n[홈페이지]\n' + TM_LINK.home + '\n\n[케닷 조윤화 대표 인스타]\n' + TM_LINK.insta + '\n\n궁금한 점은 상담봇에게 편하게 물어보세요!\n' + TM_LINK.bot + '' },
+    { code: '예약', label: '예약 링크', desc: '날짜 고르는 예약 링크', body: '[케닷] 안녕하세요!\n말씀드린 예약 링크 보내드려요!\n\n아래에서 편하신 날짜·시간을 골라 주세요\n' + TM_LINK.rsv + '\n\n예약 확정 후 변경을 원하시면\n' + TM_REPLY + '에게 연락 주세요!' },
+    { code: '부재', label: '부재 안내', desc: '연결 안 된 분께', body: '[케닷] 안녕하세요!\n창업 과정 신청해 주셔서 연락드렸는데 통화가 안 됐어요\n조금 뒤에 다시 전화드릴게요!\n\n[홈페이지]\n' + TM_LINK.home + '\n\n[케닷 조윤화 대표 인스타]\n' + TM_LINK.insta + '\n\n궁금한 점은 상담봇에게 편하게 물어보세요!\n' + TM_LINK.bot + '' }
   ];
   function tmSmsText(c, t) { return t.body.replace(/\{고객명\}/g, c.name || '고객'); }
   function tmSmsLast(c, code) { return (c.sms || []).filter(function (k) { return k.code === code && k.st !== '취소'; }).slice(-1)[0]; }

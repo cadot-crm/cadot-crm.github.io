@@ -1005,6 +1005,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 .tcall{color:var(--accent);font-weight:700;font-size:13px}
 </style>
 <style>.fday{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer}.fday svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}.fday input{border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);outline:0}</style>
+<style>.fdwrap{position:relative;display:inline-flex}.fday{font:inherit;color:var(--ink)}.fday span{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}.fdpop{position:absolute;top:calc(100% + 6px);right:0;z-index:40;max-width:calc(100vw - 24px);width:308px;padding:12px;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(16,24,40,.06),0 18px 44px rgba(16,24,40,.18)}.fdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.fdh b{font-size:14px}.fdn{width:30px;height:30px;border:0;border-radius:8px;background:transparent;font-size:18px;cursor:pointer;color:var(--ink)}.fdn:hover{background:#f3f6fa}.fdn:disabled{opacity:.25;cursor:default}.fdg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.fdg em{font-style:normal;text-align:center;font-size:11px;color:#8a94a6;padding:2px 0}.fdc{height:40px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}.fdc b{font-size:12.5px;font-weight:600;color:var(--ink)}.fdc i{font-style:normal;font-size:10.5px;font-weight:700;color:#0955f9;min-height:12px;line-height:12px}.fdc.has{background:#eef4ff}.fdc:hover:not(:disabled){background:#dfe9ff}.fdc.td b{color:#0955f9}.fdc.on{background:#0955f9!important}.fdc.on b,.fdc.on i{color:#fff}.fdc:disabled{opacity:.3;cursor:default}.fdf{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #e9edf3;font-size:12px;color:#8a94a6}.fdf b{color:var(--ink)}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -2606,7 +2607,7 @@ window.CadotAdv = (function(){
         '<input class="inp" id="f-q" type="search" placeholder="이름 · 번호 · 메모" value="' + esc(f.q) + '" aria-label="고객 찾기">' +
         '<div class="seg" role="group" aria-label="처리">' + ['all', '지연', '오늘', '예정'].map(function (k) { return '<button type="button" data-act="f-flag" data-v="' + k + '" aria-pressed="' + (f.flag === k) + '">' + (k === 'all' ? '전체' : k === '오늘' ? '재연락' : k) + '</button>'; }).join('') + '</div>' +
         '<div class="seg" role="group" aria-label="진행">' + [['all', '전체'], ['today', fDayLbl() + ' 통화']].map(function (k) { return '<button type="button" data-act="f-mine" data-v="' + k[0] + '" aria-pressed="' + (fMine() === k[0]) + '">' + k[1] + (k[0] === 'today' ? ' <b id="f-tdn"></b>' : '') + '</button>'; }).join('') + '</div>' +
-        '<label class="fday" title="날짜를 고르면 그날 통화한 고객과 그날 콜 수를 봅니다">' + ICON.calendar + '<input type="date" id="f-day" value="' + fDay() + '" max="' + L.dayOf(now()) + '" aria-label="통화 날짜"></label>' +
+        '<span class="fdwrap"><button type="button" class="fday" data-act="fday-open" aria-expanded="' + !!S.fdayOpen + '" title="날짜별 통화 수 달력">' + ICON.calendar + '<span>' + fDay() + '</span></button>' + (S.fdayOpen ? '<div class="fdpop" role="dialog" aria-label="통화 달력">' + fdayPop() + '</div>' : '') + '</span>' +
         '<div class="seg" role="group" aria-label="상담결과">' + [['all', '전체'], ['긍정', '긍정'], ['부정', '부정'], ['na1', '부재 1차'], ['na2', '부재 2차'], ['na3', '부재 3차']].map(function (k) { return '<button type="button" data-act="f-cons" data-v="' + k[0] + '" aria-pressed="' + ((f.cons || 'all') === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
         (f.imp ? '<span class="fchip">가져온 묶음' + (h ? ' · ' + esc(mdt(h.at)) + ' · ' + h.n + '명' : '') + '<button type="button" data-act="f-imp-clear" aria-label="묶음만 보기 끝">×</button></span>' : '') +
         '<span class="muted small" id="f-count"></span></div><div id="cust-list"></div>';
@@ -4299,6 +4300,32 @@ window.CadotAdv = (function(){
   var TM_START = '2026-12-01';
   function fDay() { return S.f.day || L.dayOf(now()); }
   function fDayLbl() { var d = fDay(); return d === L.dayOf(now()) ? '오늘' : (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
+  function fdayCounts() {
+    var me = opName(), mine = isTM(), m = {}, f = {};
+    list().forEach(function (x) {
+      var c = x.c; if (isTM() && tmOld(c)) return;
+      var seen = {}, add = function (at, by) { if (!at || (mine && by !== me)) return; seen[L.dayOf(at)] = 1; };
+      (c.tmr || []).forEach(function (t) { if (t && t.call) add(t.at, t.by); });
+      (c.calls || []).forEach(function (k) { if (k && k.res && !REP_SKIP[k.note]) add(k.at, k.by); });
+      Object.keys(seen).forEach(function (d) { m[d] = (m[d] || 0) + 1; });
+      var a = firstTouch(c, mine); if (a) { var d = L.dayOf(a); f[d] = (f[d] || 0) + 1; }
+    });
+    return { m: m, f: f };
+  }
+  function fdayPop() {
+    var t = L.dayOf(now()), ym = S.fdayM || fDay().slice(0, 7), y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
+    var start = new Date(y, mo - 1, 1).getDay(), nd = new Date(y, mo, 0).getDate(), cnt = fdayCounts(), cells = '', tot = 0, totF = 0;
+    for (var i = 0; i < start; i++) cells += '<span></span>';
+    for (var d = 1; d <= nd; d++) {
+      var ds = ym + '-' + String(d).padStart(2, '0'), n = cnt.m[ds] || 0, fn = cnt.f[ds] || 0, fu = ds > t;
+      tot += n; totF += fn;
+      cells += '<button type="button" class="fdc' + (ds === fDay() && fMine() === 'today' ? ' on' : '') + (ds === t ? ' td' : '') + (n ? ' has' : '') + '" data-act="fday-pick" data-d="' + ds + '"' + (fu ? ' disabled' : '') + ' title="통화 ' + n + '명 · 첫 콜 ' + fn + '명"><b>' + d + '</b><i>' + (n ? n : '') + '</i></button>';
+    }
+    var nextOk = ym < t.slice(0, 7);
+    return '<div class="fdh"><button type="button" class="fdn" data-act="fday-mv" data-n="-1" aria-label="이전 달">‹</button><b>' + y + '년 ' + mo + '월</b><button type="button" class="fdn" data-act="fday-mv" data-n="1" aria-label="다음 달"' + (nextOk ? '' : ' disabled') + '>›</button></div>' +
+      '<div class="fdg">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w) { return '<em>' + w + '</em>'; }).join('') + cells + '</div>' +
+      '<div class="fdf"><span>이 달 통화 <b>' + tot + '</b> · 첫 콜 <b>' + totF + '</b></span><button type="button" class="linkbtn" data-act="fday-pick" data-d="' + t + '">오늘</button></div>';
+  }
   function fMine() { return S.f.mine === 'today' ? 'today' : 'all'; }
   function tmOld(c) { var a = firstTouch(c, false); return !!a && L.dayOf(a) < TM_START; }
   function firstTouch(c, mine) {
@@ -5066,6 +5093,9 @@ window.CadotAdv = (function(){
   };
   ACT['f-cons'] = function (el) { S.f.cons = el.dataset.v; $$('[data-act="f-cons"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.f.cons)); }); VIEW.customers.update(); };
   ACT['f-mine'] = function (el) { S.f.mine = el.dataset.v; $$('[data-act="f-mine"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.f.mine)); }); VIEW.customers.update(); };
+  ACT['fday-open'] = function () { S.fdayOpen = !S.fdayOpen; S.fdayM = ''; VIEW.customers.mount(); };
+  ACT['fday-mv'] = function (el) { var ym = S.fdayM || fDay().slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + (+el.dataset.n); var d = new Date(y, m, 1); S.fdayM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); VIEW.customers.mount(); };
+  ACT['fday-pick'] = function (el) { var d = el.dataset.d; S.f.day = d === L.dayOf(now()) ? '' : d; S.f.mine = 'today'; S.fdayOpen = false; VIEW.customers.mount(); };
   ACT['f-reset'] = function () { S.f = { q: '', flag: 'all', grp: 'all', staff: 'all', imp: '' }; VIEW.customers.mount(); };
   ACT['f-imp-clear'] = function () { S.f.imp = ''; VIEW.customers.mount(); };
   MODAL.sem = function (m) {

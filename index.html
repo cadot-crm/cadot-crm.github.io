@@ -1430,7 +1430,7 @@ window.CadotAdv = (function(){
       if(/meta|메타|페이스북|인스타/i.test(c.src||''))o.crm.meta++;else o.crm.etc++;
       var t=tagOf(c);
       if(!t)o.crm.none++;else if(t.call==='연결')o.crm.conn++;else if(t.call==='부재')o.crm.na++;
-      if(t&&t.cons==='긍정')o.crm.pos++; if(t&&t.cons==='부정')o.crm.neg++;
+      if(t&&(t.cons==='긍정'||t.cons==='확정'))o.crm.pos++; if(t&&t.cons==='부정')o.crm.neg++;
       if(t&&t.conv==='O'){o.crm.ok++;var ok=okAt(c);o.crm.okList.push({id:c.id,nm:c.name||'(이름 없음)',at:ok.at,by:ok.by,how:ok.how})}
       if(t&&t.conv==='X'&&t.why)o.crm.why[t.why]=(o.crm.why[t.why]||0)+1;
       if(c.rsv&&c.rsv.date&&c.visit!=='취소')o.crm.rsv++;
@@ -2631,7 +2631,7 @@ window.CadotAdv = (function(){
         '<div class="seg" role="group" aria-label="진행">' + [['all', '전체'], ['today', fDayLbl() + ' 통화']].map(function (k) { return '<button type="button" data-act="f-mine" data-v="' + k[0] + '" aria-pressed="' + (fMine() === k[0]) + '">' + k[1] + (k[0] === 'today' ? ' <b id="f-tdn"></b>' : '') + '</button>'; }).join('') + '</div>' +
         '<span class="fdwrap"><button type="button" class="fday" data-act="fday-open" aria-expanded="' + !!S.fdayOpen + '" title="날짜별 통화 수 달력">' + ICON.calendar + '<span>' + fDay() + '</span></button>' + (S.fdayOpen ? '<div class="fdpop" role="dialog" aria-label="통화 달력">' + fdayPop() + '</div>' : '') + '</span>' +
         (function () { var p = tmPeople(); return '<span class="ftmtot" title="12/1부터 통화 처리된 고객 수 · 한 사람은 여러 번 걸어도 1명">TM 누적 <b>' + p.n + '</b>명<em>' + fDayLbl() + ' ' + p.d + '명</em></span>'; })() +
-        '<div class="seg" role="group" aria-label="상담결과">' + [['all', '전체'], ['긍정', '긍정'], ['부정', '부정'], ['na1', '부재 1차'], ['na2', '부재 2차'], ['na3', '부재 3차']].map(function (k) { return '<button type="button" data-act="f-cons" data-v="' + k[0] + '" aria-pressed="' + ((f.cons || 'all') === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="seg" role="group" aria-label="상담결과">' + [['all', '전체'], ['확정', '확정'], ['긍정', '긍정'], ['부정', '부정'], ['na1', '부재 1차'], ['na2', '부재 2차'], ['na3', '부재 3차']].map(function (k) { return '<button type="button" data-act="f-cons" data-v="' + k[0] + '" aria-pressed="' + ((f.cons || 'all') === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
         (f.imp ? '<span class="fchip">가져온 묶음' + (h ? ' · ' + esc(mdt(h.at)) + ' · ' + h.n + '명' : '') + '<button type="button" data-act="f-imp-clear" aria-label="묶음만 보기 끝">×</button></span>' : '') +
         '<span class="muted small" id="f-count"></span></div><div id="cust-list"></div>';
       this.update();
@@ -2665,13 +2665,13 @@ window.CadotAdv = (function(){
         return null;
       }
       function dayHead(g) {
-        var n = { tot: g.xs.length, none: 0, na: 0, conn: 0, pos: 0, neg: 0, o: 0, x: 0 };
-        g.xs.forEach(function (x) { var t = custTag(x.c); if (!t) { n.none++; return; } if (t.call === '부재') n.na++; else if (t.call === '연결') n.conn++; if (t.cons === '긍정') n.pos++; if (t.cons === '부정') n.neg++; if (t.conv === 'O') n.o++; if (t.conv === 'X') n.x++; });
+        var n = { tot: g.xs.length, none: 0, na: 0, conn: 0, conf: 0, pos: 0, neg: 0, o: 0, x: 0 };
+        g.xs.forEach(function (x) { var t = custTag(x.c); if (!t) { n.none++; return; } if (t.call === '부재') n.na++; else if (t.call === '연결') n.conn++; if (t.cons === '확정') n.conf++; if (t.cons === '긍정') n.pos++; if (t.cons === '부정') n.neg++; if (t.conv === 'O') n.o++; if (t.conv === 'X') n.x++; });
         var dt = g.day ? L.parse(g.day) : null;
         var it = function (lab, v, cls) { return '<span class="dh-i' + (cls ? ' ' + cls : '') + (v ? '' : ' z') + '">' + lab + ' <b>' + v + '</b></span>'; };
         return '<div class="dh"><b class="dh-d">' + (dt ? String(dt.getFullYear()).slice(2) + '.' + String(dt.getMonth() + 1).padStart(2, '0') + '.' + String(dt.getDate()).padStart(2, '0') : '날짜 없음') + '</b>' +
           (dt ? '<span class="dh-w">' + L.WD[dt.getDay()] + '</span>' : '') + '<span class="dh-t">Total <b>' + n.tot + '</b></span>' +
-          it('미진행', n.none, 'warn') + it('부재', n.na) + it('연결', n.conn) + it('긍정', n.pos) + it('부정', n.neg) + it('성공(O)', n.o, 'ok') + it('실패(X)', n.x, 'bad') + '</div>';
+          it('미진행', n.none, 'warn') + it('부재', n.na) + it('연결', n.conn) + it('확정', n.conf, 'ok') + it('긍정', n.pos) + it('부정', n.neg) + it('성공(O)', n.o, 'ok') + it('실패(X)', n.x, 'bad') + '</div>';
       }
       function statePill(x) {
         var c = x.c, f = x.d.flag, touched = (c.calls || []).some(function (k) { return k && k.at; }) || (c.sms || []).some(function (s) { return s && s.at; }) || tmTags(c).length;
@@ -4313,8 +4313,8 @@ window.CadotAdv = (function(){
     var kind = REP_KIND[k.res] || 'conn';
     if (kind === 'na') return { call: '부재', cons: '부재' };
     if (kind === 'void') return { call: '기타', cons: '기타' };
-    if (k.res === '예약확정') return k.note === '예약 변경' ? null : { call: '연결', cons: '긍정', conv: 'O' };
-    if (k.res === '1:1상담') return { call: '연결', cons: '긍정', conv: 'O' };
+    if (k.res === '예약확정') return k.note === '예약 변경' ? null : { call: '연결', cons: '확정', conv: 'O' };
+    if (k.res === '1:1상담') return { call: '연결', cons: '확정', conv: 'O' };
     if (k.res === '예약보류' || k.res === '콜백요청') return { call: '연결', cons: '긍정', conv: '' };
     if (k.res === '관심없음') return { call: '연결', cons: '부정', conv: 'X', why: '진행의사없음' };
     return null;
@@ -4395,14 +4395,14 @@ window.CadotAdv = (function(){
     return out;
   }
   function repSum(calls, a, b) {
-    var s = { call: 0, conn: 0, na: 0, void: 0, pos: 0, neg: 0, cna: 0, cetc: 0, win: 0, lose: 0, na1: 0, na2: 0, na3: 0, why: {} };
+    var s = { call: 0, conn: 0, na: 0, void: 0, conf: 0, pos: 0, neg: 0, cna: 0, cetc: 0, win: 0, lose: 0, na1: 0, na2: 0, na3: 0, why: {} };
     calls.forEach(function (k) {
       if ((a && k.day < a) || (b && k.day > b)) return;
       s.call++;
       if (k.call === '연결') s.conn++;
       else if (k.call === '부재') { s.na++; if (k.na === 2) s.na2++; else if (k.na === 3) s.na3++; else if (k.na === 1) s.na1++; }
       else s.void++;
-      if (k.cons === '긍정') s.pos++; else if (k.cons === '부정') s.neg++; else if (k.cons === '부재') s.cna++; else if (k.cons) s.cetc++;
+      if (k.cons === '확정') s.conf++; else if (k.cons === '긍정') s.pos++; else if (k.cons === '부정') s.neg++; else if (k.cons === '부재') s.cna++; else if (k.cons) s.cetc++;
       if (k.conv === 'O') s.win++;
       else if (k.conv === 'X') { s.lose++; var w = k.why || '미선택'; s.why[w] = (s.why[w] || 0) + 1; }
     });
@@ -4436,7 +4436,7 @@ window.CadotAdv = (function(){
       var ok = st.call && st.cons && (st.call !== '연결' || st.conv) && (st.conv !== 'X' || st.why);
       form = '<div class="tgrow"><span>콜결과</span>' + chips('call', ['연결', '부재', '기타'], false, function (o) { return o === '부재' && naN >= 3; }) + '</div>' +
         (st.call === '부재' ? '<div class="tgrow"><span>부재 차수</span>' + chips('na', ['1차', '2차', '3차'], false, function (o) { return o !== Math.min(naN + 1, 3) + '차'; }) + '</div>' : '') +
-        '<div class="tgrow"><span>상담결과</span>' + chips('cons', ['긍정', '부정', '부재', '기타'], !st.call) + '</div>' +
+        '<div class="tgrow"><span>상담결과</span>' + chips('cons', ['확정', '긍정', '부정', '부재', '기타'], !st.call) + '</div>' +
         '<div class="tgrow"><span>전환여부</span>' + chips('conv', ['O', 'X'], st.call !== '연결') + '</div>' +
         (st.conv === 'X' ? '<div class="tgrow"><span>거절사유</span>' + chips('why', TM_WHY) + '</div>' : '') +
         '<div class="tgrow"><span></span><button type="button" class="btn primary sm" data-act="tg-save" data-id="' + esc(id) + '"' + (ok ? '' : ' disabled') + '>태그 저장</button>' +
@@ -4525,15 +4525,15 @@ window.CadotAdv = (function(){
     var d1 = repBizBack(t, 1), d2 = repBizBack(t, 2);
     var rows = [['오늘 · ' + md(t), t, t, 'today'], ['D-1 · ' + md(d1), d1, d1], ['D-2 · ' + md(d2), d2, d2], ['최근 7일', L.addDays(t, -6), t], ['최근 30일', L.addDays(t, -29), t],
       ['선택 기간', R.a, R.b, 'sel'], ['누적 전체', '', '', 'all']];
-    var th = ['구분', '통화', '연결', '부재', '기타', '긍정', '부정', '성공(O)', '실패(X)', '연결률', '전환율'];
+    var th = ['구분', '통화', '연결', '부재', '기타', '확정', '긍정', '부정', '성공(O)', '실패(X)', '연결률', '전환율'];
     var tb = rows.map(function (r) {
       var s = repSum(calls, r[1], r[2]);
-      return '<tr class="' + (r[3] || '') + '"><th>' + r[0] + '</th><td>' + s.call + '</td><td>' + s.conn + '</td><td title="1차 ' + s.na1 + ' · 2차 ' + s.na2 + ' · 3차 ' + s.na3 + '">' + s.na + '</td><td>' + s.void + '</td><td>' + s.pos + '</td><td>' + s.neg + '</td><td class="g">' + s.win + '</td><td class="n">' + s.lose + '</td><td>' + pct(s.connR) + '</td><td><b>' + pct(s.winR) + '</b></td></tr>';
+      return '<tr class="' + (r[3] || '') + '"><th>' + r[0] + '</th><td>' + s.call + '</td><td>' + s.conn + '</td><td title="1차 ' + s.na1 + ' · 2차 ' + s.na2 + ' · 3차 ' + s.na3 + '">' + s.na + '</td><td>' + s.void + '</td><td>' + s.conf + '</td><td>' + s.pos + '</td><td>' + s.neg + '</td><td class="g">' + s.win + '</td><td class="n">' + s.lose + '</td><td>' + pct(s.connR) + '</td><td><b>' + pct(s.winR) + '</b></td></tr>';
     }).join('');
     h += '<section class="rp-sec"><h3>기간별 성과</h3><div class="rp-tw"><table class="rp-t"><thead><tr>' + th.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + tb + '</tbody></table></div>' +
       '<p class="muted small rp-def">고객 카드의 TM 결과 태그 1건 = 통화 1건(부재 1·2차 각각) · 전환율 = 성공(O) ÷ 연결 · 태그가 없는 고객은 통화 결과 기록으로 자동 분류(예약확정·1:1상담 = O, 관심없음 = X)</p></section>';
     var parts = [
-      { t: '긍정', n: P.pos, col: 'var(--rp-c1)' }, { t: '부정', n: P.neg, col: 'var(--rp-c4)' },
+      { t: '확정', n: P.conf, col: '#12b76a' }, { t: '긍정', n: P.pos, col: 'var(--rp-c1)' }, { t: '부정', n: P.neg, col: 'var(--rp-c4)' },
       { t: '부재', n: P.cna, col: 'var(--rp-c5)' }, { t: '기타', n: P.cetc, col: 'var(--rp-c6)' }];
     h += '<div class="rp-2"><section class="rp-sec"><h3>최근 10영업일 추이</h3>' + repBars(calls, R.b) + '</section>' +
       '<section class="rp-sec"><h3>상담 결과 분포 <span class="muted small">선택 기간</span></h3>' + repDonut(parts) + '</section></div>';
@@ -4700,6 +4700,8 @@ window.CadotAdv = (function(){
       else if (v === '기타') { st.cons = '기타'; st.conv = ''; st.why = ''; st.na = ''; }
       else { if (st.cons === '부재' || st.cons === '기타') st.cons = ''; st.na = ''; }
     }
+    if (k === 'cons' && st.cons === '확정') { st.conv = 'O'; st.why = ''; }
+    if (k === 'conv' && st.conv === 'X' && st.cons === '확정') st.cons = '긍정';
     if (k === 'conv' && st.conv !== 'X') st.why = '';
     renderDrawer();
   };

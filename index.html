@@ -1008,6 +1008,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 <style>.fdwrap{position:relative;display:inline-flex}.fday{font:inherit;color:var(--ink)}.fday span{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}.fdpop{position:absolute;top:calc(100% + 6px);right:0;z-index:40;max-width:calc(100vw - 24px);width:308px;padding:12px;background:#fff;border-radius:14px;box-shadow:0 2px 6px rgba(16,24,40,.06),0 18px 44px rgba(16,24,40,.18)}.fdh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.fdh b{font-size:14px}.fdn{width:30px;height:30px;border:0;border-radius:8px;background:transparent;font-size:18px;cursor:pointer;color:var(--ink)}.fdn:hover{background:#f3f6fa}.fdn:disabled{opacity:.25;cursor:default}.fdg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.fdg em{font-style:normal;text-align:center;font-size:11px;color:#8a94a6;padding:2px 0}.fdc{height:40px;border:0;border-radius:8px;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}.fdc b{font-size:12.5px;font-weight:600;color:var(--ink)}.fdc i{font-style:normal;font-size:10.5px;font-weight:700;color:#0955f9;min-height:12px;line-height:12px}.fdc.has{background:#eef4ff}.fdc:hover:not(:disabled){background:#dfe9ff}.fdc.td b{color:#0955f9}.fdc.on{background:#0955f9!important}.fdc.on b,.fdc.on i{color:#fff}.fdc:disabled{opacity:.3;cursor:default}.fdf{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #e9edf3;font-size:12px;color:#8a94a6}.fdf b{color:var(--ink)}</style>
 <style>.bk1chip{display:block;width:100%;text-align:left;border:0;border-left:3px solid #12b76a;background:#ecfdf3;color:#05603a;padding:3px 6px;margin-top:3px;font:inherit;font-size:11.5px;line-height:1.35;border-radius:0 2px 2px 0;cursor:pointer;font-variant-numeric:tabular-nums}.bk1chip b{font-weight:700}.bk1chip.full{border-left-color:#d0d5dd;background:#f2f4f7;color:#667085}.bk1chip:hover{filter:brightness(.97)}.bk1q,.bk1d{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bk1d{margin-top:0}.bk1w{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px;margin-top:6px}.bk1wr{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid #eef1f5;border-radius:8px}.bk1wl{flex:none;width:74px;display:flex;flex-direction:column;font-size:12.5px;line-height:1.3}.bk1wl small{color:#8a94a6;font-size:11px;font-variant-numeric:tabular-nums}.bk1d .tgb small{display:block;font-size:10.5px;opacity:.7}.bk1now{margin:0 0 8px}</style>
 <style>.tsb.tsoff{opacity:.55}</style>
+<style>.ftmtot{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:8px;background:#eef4ff;color:#344054;font-size:13px;white-space:nowrap}.ftmtot b{color:#0955f9;font-size:15px;font-variant-numeric:tabular-nums}.ftmtot em{font-style:normal;color:#667085;font-size:12px;margin-left:6px;padding-left:8px;border-left:1px solid #c7d7fe}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -2629,6 +2630,7 @@ window.CadotAdv = (function(){
         '<input class="inp" id="f-q" type="search" placeholder="이름 · 번호 · 메모" value="' + esc(f.q) + '" aria-label="고객 찾기">' +
         '<div class="seg" role="group" aria-label="진행">' + [['all', '전체'], ['today', fDayLbl() + ' 통화']].map(function (k) { return '<button type="button" data-act="f-mine" data-v="' + k[0] + '" aria-pressed="' + (fMine() === k[0]) + '">' + k[1] + (k[0] === 'today' ? ' <b id="f-tdn"></b>' : '') + '</button>'; }).join('') + '</div>' +
         '<span class="fdwrap"><button type="button" class="fday" data-act="fday-open" aria-expanded="' + !!S.fdayOpen + '" title="날짜별 통화 수 달력">' + ICON.calendar + '<span>' + fDay() + '</span></button>' + (S.fdayOpen ? '<div class="fdpop" role="dialog" aria-label="통화 달력">' + fdayPop() + '</div>' : '') + '</span>' +
+        (function () { var p = tmPeople(); return '<span class="ftmtot" title="TM 대행사가 통화한 고객 수 · 한 사람은 여러 번 걸어도 1명">TM 누적 <b>' + p.n + '</b>명<em>' + fDayLbl() + ' ' + p.d + '명</em></span>'; })() +
         '<div class="seg" role="group" aria-label="상담결과">' + [['all', '전체'], ['긍정', '긍정'], ['부정', '부정'], ['na1', '부재 1차'], ['na2', '부재 2차'], ['na3', '부재 3차']].map(function (k) { return '<button type="button" data-act="f-cons" data-v="' + k[0] + '" aria-pressed="' + ((f.cons || 'all') === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
         (f.imp ? '<span class="fchip">가져온 묶음' + (h ? ' · ' + esc(mdt(h.at)) + ' · ' + h.n + '명' : '') + '<button type="button" data-act="f-imp-clear" aria-label="묶음만 보기 끝">×</button></span>' : '') +
         '<span class="muted small" id="f-count"></span></div><div id="cust-list"></div>';
@@ -4321,6 +4323,17 @@ window.CadotAdv = (function(){
   var TM_START = '2026-12-01';
   function fDay() { return S.f.day || L.dayOf(now()); }
   function fDayLbl() { var d = fDay(); return d === L.dayOf(now()) ? '오늘' : (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)); }
+  function tmPeople() {
+    var n = 0, d = 0, day = fDay(), hit = function (at, by) { return at && by === 'TM 대행사'; };
+    list().forEach(function (x) {
+      var c = x.c, ev = [];
+      (c.tmr || []).forEach(function (t) { if (t && t.call && hit(t.at, t.by)) ev.push(t.at); });
+      (c.calls || []).forEach(function (k) { if (k && k.res && !REP_SKIP[k.note] && hit(k.at, k.by)) ev.push(k.at); });
+      if (!ev.length) return;
+      n++; if (ev.some(function (a) { return L.dayOf(a) === day; })) d++;
+    });
+    return { n: n, d: d };
+  }
   function fdayCounts() {
     var me = opName(), mine = isTM(), m = {}, f = {};
     list().forEach(function (x) {

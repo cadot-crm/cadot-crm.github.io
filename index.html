@@ -2803,7 +2803,7 @@ window.CadotAdv = (function(){
       var monthSems = sems.filter(function (s) { return monthOf(s.date) === ym; });
       var total = monthSems.reduce(function (a, s) { return a + (bm[s.date + '|' + s.time] || []).length; }, 0);
       $('#cal-body').innerHTML = '<div class="mgrid">' + head + cells + '</div>' +
-        '<p class="hint" style="margin-top:10px"><span class="bk1chip" style="display:inline-block;width:auto">1:1</span> = 가치차림 예약 사이트의 1:1 방문 상담 빈 시간' + (S.bk1 && S.bk1.at ? ' (' + L.timeOf(new Date(S.bk1.at).toISOString()) + ' 확인' + (S.bk1.err ? ' · 불러오기 실패' : '') + ')' : '') + ' — 누르면 고객 골라 예약. <button class="linkbtn" data-act="bk1-reload">↻ 새로 불러오기</button><br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>';
+        '<p class="hint" style="margin-top:10px"><span class="bk1chip" style="display:inline-block;width:auto">1:1</span> = 가치차림 예약 사이트의 1:1 방문 상담 빈 시간' + (S.bk1 && S.bk1.at ? ' (' + bk1When() + ' 확인' + (S.bk1.err ? ' · 불러오기 실패' : '') + ')' : '') + ' — 누르면 고객 골라 예약. <button class="linkbtn" data-act="bk1-reload">↻ 새로 불러오기</button><br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>';
     }
   };
   // ---------------------------------------------------------------- 보기: 통화 도우미
@@ -5125,16 +5125,20 @@ window.CadotAdv = (function(){
   var BK1_API = 'https://book.gachicharim.com/api/';
   function bk1Load(force) {
     var b = S.bk1 || {};
-    if (b.loading || (!force && b.data && Date.now() - b.at < 60000) || (!force && b.err && Date.now() - b.at < 15000)) return;
+    if (b.loading || (!force && b.data && Date.now() - b.at < 18e5) || (!force && b.err && Date.now() - b.at < 15000)) return;
     var had = !!b.data; S.bk1 = { data: b.data, at: b.at, loading: true };
     fetch(BK1_API + 'slots', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('slots'); return r.json(); })
       .then(function (j) { S.bk1 = { data: j, at: Date.now() }; bk1Refresh(had); })
       .catch(function () { S.bk1 = { data: b.data, at: Date.now(), err: 1 }; bk1Refresh(had); });
   }
+  function bk1When() { var b = S.bk1; if (!b || !b.at) return ''; var d = new Date(b.at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function bk1Btn() { var b = S.bk1 || {}; return '<button type="button" class="linkbtn bk1rf" data-act="bk1-reload"' + (b.loading ? ' disabled' : '') + '>' + (b.loading ? '불러오는 중…' : '↻ 새로고침') + '</button>' + (b.at && !b.loading ? ' <span class="muted small">' + bk1When() + (b.err ? ' 실패' : ' 기준') + '</span>' : ''); }
+  if (!window.__bk1Timer) window.__bk1Timer = setInterval(function () { bk1Load(true); }, 18e5);   // 30분마다 자동 갱신
   function bk1Refresh(had) {
     if (S.view === 'calendar' && $('#cal-body')) VIEW.calendar.update();
     if (S.modal && S.modal.type === 'bk1') { bk1Keep(S.modal); renderModal(); }
-    if (!had && S.drawer && !$('#drawer').hidden) renderDrawerSafe();
+    var ae = document.activeElement, typing = ae && $('#drawer').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+    if (S.drawer && !$('#drawer').hidden && !typing) renderDrawerSafe();
   }
   function bk1Days() {   // 빈 칸 있는 날만 [{date, times:[..]}]
     var j = S.bk1 && S.bk1.data, t = today(), nowT = L.timeOf(now()), out = [];
@@ -5170,7 +5174,7 @@ window.CadotAdv = (function(){
     var now0 = b ? '<p class="bk1now"><b>' + esc(L.kDate(b.date)) + ' ' + esc(L.kTime(b.time)) + '</b> 예약됨' + (b.no ? ' <span class="muted small">· 예약번호 ' + esc(b.no) + '</span>' : '') + ' <span class="muted small">· ' + esc(mdt(b.at)) + ' ' + esc(b.by || '') + (b.demo ? ' · 연습' : '') + '</span></p>' : '';
     var q = w ? (quick.length ? '<div class="bk1q">' + quick.map(function (s) { return '<button type="button" class="tgb" data-act="bk1-open" data-id="' + id + '" data-date="' + s.date + '" data-time="' + s.time + '">' + md(s.date) + ' ' + s.time + '</button>'; }).join('') + '<button type="button" class="linkbtn" data-act="bk1-open" data-id="' + id + '">다른 날짜 ›</button></div>'
       : '<p class="muted small">' + (S.bk1 && S.bk1.err ? '빈 시간을 못 불러왔습니다 <button class="linkbtn" data-act="bk1-reload">다시</button>' : S.bk1 && S.bk1.data ? '예약 가능한 빈 시간이 없습니다' : '빈 시간 불러오는 중…') + '</p>') : '';
-    return '<div class="dsec bk1sec"><h3>1:1 방문 상담 예약<span class="r muted small">book.gachicharim.com</span></h3><div class="pad">' + now0 + q + '</div></div>';
+    return '<div class="dsec bk1sec"><h3>1:1 방문 상담 예약<span class="r">' + bk1Btn() + '</span></h3><div class="pad">' + now0 + q + '</div></div>';
   }
   function bk1Keep(m) {
     if ($('#bk1-name')) { m.name = $('#bk1-name').value; m.phone = $('#bk1-phone').value; m.memo = $('#bk1-memo').value; }
@@ -5203,7 +5207,7 @@ window.CadotAdv = (function(){
       '<label class="field"><span>메모(TM 내용 · 200자)</span><textarea class="inp" id="bk1-memo" maxlength="200" rows="3">' + esc(m.memo || '') + '</textarea></label>' : '';
     var ok = c && m.date && m.time;
     return mh('1:1 방문 상담 예약', '가치차림 예약 사이트에 바로 들어갑니다' + (S.demo ? ' · 연습 모드라 실제로는 안 보냄' : '')) + '<div class="mb">' + who +
-      '<div><b class="small">날짜</b>' + dates + '</div>' + (day ? '<div><b class="small">시간</b>' + times + '</div>' : '') + form +
+      '<div><b class="small">날짜</b> ' + bk1Btn() + '' + dates + '</div>' + (day ? '<div><b class="small">시간</b>' + times + '</div>' : '') + form +
       '<p class="hint">서울 서초구 효령로 83 이케이빌딩 1층 케닷 · 예약 변경·취소는 예약 사이트에서 안 되니 카카오톡 「가치차림 파트너」 채널로 처리합니다.</p></div>' +
       '<footer><button class="btn" data-act="modal-close">닫기</button><button class="btn primary" data-act="bk1-save"' + (ok && !m.busy ? '' : ' disabled') + '>' + (m.busy ? '예약 중…' : ok ? md(m.date) + ' ' + m.time + ' 예약 확정' : c ? '날짜 · 시간을 고르세요' : '고객을 고르세요') + '</button></footer>';
   };
@@ -5224,9 +5228,10 @@ window.CadotAdv = (function(){
   ACT['bk1-open'] = function (el) {
     if (!writable()) { toast('보기 전용입니다'); return; }
     var m = { type: 'bk1', title: '1:1 방문 상담 예약', wide: true, q: '', date: el.dataset.date || '', time: el.dataset.time || '' };
-    bk1Set(m, el.dataset.id || ''); bk1Load(); openModal(m);
+    bk1Set(m, el.dataset.id || ''); bk1Load(true); openModal(m);
   };
-  ACT['bk1-reload'] = function () { bk1Load(true); };
+  ACT['bk1-reload'] = function () { bk1Load(true); bk1Paint(); };
+  function bk1Paint() { $$('.bk1rf').forEach(function (e) { e.disabled = true; e.textContent = '불러오는 중…'; }); }
   ACT['bk1-who'] = function (el) { var m = S.modal; if (!m || m.type !== 'bk1') return; bk1Keep(m); bk1Set(m, el.dataset.id); if (!el.dataset.id) { m.name = m.phone = m.memo = ''; } renderModal(); };
   ACT['bk1-date'] = function (el) { var m = S.modal; bk1Keep(m); m.date = el.dataset.date; m.time = ''; renderModal(); };
   ACT['bk1-time'] = function (el) { var m = S.modal; bk1Keep(m); m.time = el.dataset.time; renderModal(); };

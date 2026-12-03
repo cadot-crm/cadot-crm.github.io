@@ -1009,6 +1009,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 <style>.bk1chip{display:block;width:100%;text-align:left;border:0;border-left:3px solid #12b76a;background:#ecfdf3;color:#05603a;padding:3px 6px;margin-top:3px;font:inherit;font-size:11.5px;line-height:1.35;border-radius:0 2px 2px 0;cursor:pointer;font-variant-numeric:tabular-nums}.bk1chip b{font-weight:700}.bk1chip.full{border-left-color:#d0d5dd;background:#f2f4f7;color:#667085}.bk1chip:hover{filter:brightness(.97)}.bk1q,.bk1d{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bk1d{margin-top:0}.bk1w{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px;margin-top:6px}.bk1wr{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid #eef1f5;border-radius:8px}.bk1wl{flex:none;width:74px;display:flex;flex-direction:column;font-size:12.5px;line-height:1.3}.bk1wl small{color:#8a94a6;font-size:11px;font-variant-numeric:tabular-nums}.bk1d .tgb small{display:block;font-size:10.5px;opacity:.7}.bk1now{margin:0 0 8px}</style>
 <style>.tsb.tsoff{opacity:.55}</style>
 <style>.ftmtot{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:8px;background:#eef4ff;color:#344054;font-size:13px;white-space:nowrap}.ftmtot b{color:#0955f9;font-size:15px;font-variant-numeric:tabular-nums}.ftmtot em{font-style:normal;color:#667085;font-size:12px;margin-left:6px;padding-left:8px;border-left:1px solid #c7d7fe}</style>
+<style>button.ftmtot{border:0;font:inherit;cursor:pointer}button.ftmtot:hover{background:#dfe9ff}.fdc u{text-decoration:none;font-size:10px;color:#8a94a6;line-height:10px}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -2630,7 +2631,7 @@ window.CadotAdv = (function(){
         '<input class="inp" id="f-q" type="search" placeholder="이름 · 번호 · 메모" value="' + esc(f.q) + '" aria-label="고객 찾기">' +
         '<div class="seg" role="group" aria-label="진행">' + [['all', '전체'], ['today', fDayLbl() + ' 통화']].map(function (k) { return '<button type="button" data-act="f-mine" data-v="' + k[0] + '" aria-pressed="' + (fMine() === k[0]) + '">' + k[1] + (k[0] === 'today' ? ' <b id="f-tdn"></b>' : '') + '</button>'; }).join('') + '</div>' +
         '<span class="fdwrap"><button type="button" class="fday" data-act="fday-open" aria-expanded="' + !!S.fdayOpen + '" title="날짜별 통화 수 달력">' + ICON.calendar + '<span>' + fDay() + '</span></button>' + (S.fdayOpen ? '<div class="fdpop" role="dialog" aria-label="통화 달력">' + fdayPop() + '</div>' : '') + '</span>' +
-        (function () { var p = tmPeople(); return '<span class="ftmtot" id="f-tmtot" title="12/1부터 통화 처리된 고객 수 · 한 사람은 여러 번 걸어도 1명">TM 누적 <b>' + p.n + '</b>명<em>' + fDayLbl() + ' ' + p.d + '명</em></span>'; })() +
+        (function () { var p = tmPeople(); return '<span class="fdwrap"><button type="button" class="ftmtot" id="f-tmtot" data-act="tmc-open" aria-expanded="' + !!S.tmcOpen + '" title="누르면 날짜별 인원 · 12/1부터 통화 처리된 고객 수, 한 사람은 여러 번 걸어도 1명">TM 누적 <b>' + p.n + '</b>명<em>' + fDayLbl() + ' ' + p.d + '명</em></button>' + (S.tmcOpen ? '<div class="fdpop" role="dialog" aria-label="TM 날짜별 인원">' + tmcPop() + '</div>' : '') + '</span>'; })() +
         '<div class="seg" role="group" aria-label="상담결과">' + [['all', '전체'], ['확정', '확정'], ['긍정', '긍정'], ['부정', '부정'], ['na1', '부재 1차'], ['na2', '부재 2차'], ['na3', '부재 3차']].map(function (k) { return '<button type="button" data-act="f-cons" data-v="' + k[0] + '" aria-pressed="' + ((f.cons || 'all') === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
         (f.imp ? '<span class="fchip">가져온 묶음' + (h ? ' · ' + esc(mdt(h.at)) + ' · ' + h.n + '명' : '') + '<button type="button" data-act="f-imp-clear" aria-label="묶음만 보기 끝">×</button></span>' : '') +
         '<span class="muted small" id="f-count"></span></div><div id="cust-list"></div>';
@@ -4335,6 +4336,34 @@ window.CadotAdv = (function(){
     });
     return { n: n, d: d };
   }
+  function tmDays() {
+    var f = {}, m = {}, n = 0;
+    list().forEach(function (x) {
+      var c = x.c, seen = {}, first = '';
+      var add = function (at) { if (!at) return; var d = L.dayOf(at); if (d < TM_START) return; seen[d] = 1; if (!first || d < first) first = d; };
+      (c.tmr || []).forEach(function (t) { if (t && t.call) add(t.at); });
+      (c.calls || []).forEach(function (k) { if (k && k.res && !REP_SKIP[k.note]) add(k.at); });
+      if (!first) return;
+      n++; f[first] = (f[first] || 0) + 1;
+      Object.keys(seen).forEach(function (d) { m[d] = (m[d] || 0) + 1; });
+    });
+    return { f: f, m: m, n: n };
+  }
+  function tmcPop() {
+    var t = L.dayOf(now()), ym = S.tmcM || t.slice(0, 7), y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
+    var start = new Date(y, mo - 1, 1).getDay(), nd = new Date(y, mo, 0).getDate(), cnt = tmDays(), cells = '', totF = 0;
+    for (var i = 0; i < start; i++) cells += '<span></span>';
+    for (var d = 1; d <= nd; d++) {
+      var ds = ym + '-' + String(d).padStart(2, '0'), fn = cnt.f[ds] || 0, mn = cnt.m[ds] || 0, fu = ds > t;
+      totF += fn;
+      cells += '<button type="button" class="fdc' + (ds === t ? ' td' : '') + (mn ? ' has' : '') + '" data-act="fday-pick" data-d="' + ds + '"' + (fu ? ' disabled' : '') + ' title="새로 통화 ' + fn + '명 · 그날 통화 ' + mn + '명"><b>' + d + '</b><i>' + (fn ? fn : '') + '</i>' + (mn && mn !== fn ? '<u>' + mn + '</u>' : '') + '</button>';
+    }
+    var nextOk = ym < t.slice(0, 7), prevOk = ym > TM_START.slice(0, 7);
+    return '<div class="fdh"><button type="button" class="fdn" data-act="tmc-mv" data-n="-1" aria-label="이전 달"' + (prevOk ? '' : ' disabled') + '>‹</button><b>' + y + '년 ' + mo + '월</b><button type="button" class="fdn" data-act="tmc-mv" data-n="1" aria-label="다음 달"' + (nextOk ? '' : ' disabled') + '>›</button></div>' +
+      '<div class="fdg">' + ['일', '월', '화', '수', '목', '금', '토'].map(function (w) { return '<em>' + w + '</em>'; }).join('') + cells + '</div>' +
+      '<div class="fdf"><span>파란 숫자 = 새로 통화한 사람 · 회색 = 그날 통화한 사람</span></div>' +
+      '<div class="fdf"><span>이 달 새로 <b>' + totF + '</b>명 · 누적 <b>' + cnt.n + '</b>명</span><button type="button" class="linkbtn" data-act="tmc-open">닫기</button></div>';
+  }
   function fdayCounts() {
     var me = opName(), mine = isTM(), m = {}, f = {};
     list().forEach(function (x) {
@@ -5135,9 +5164,9 @@ window.CadotAdv = (function(){
   };
   ACT['f-cons'] = function (el) { S.f.cons = el.dataset.v; $$('[data-act="f-cons"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.f.cons)); }); VIEW.customers.update(); };
   ACT['f-mine'] = function (el) { S.f.mine = el.dataset.v; $$('[data-act="f-mine"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.f.mine)); }); VIEW.customers.update(); };
-  ACT['fday-open'] = function () { S.fdayOpen = !S.fdayOpen; S.fdayM = ''; VIEW.customers.mount(); };
+  ACT['fday-open'] = function () { S.fdayOpen = !S.fdayOpen; if (S.fdayOpen) S.tmcOpen = false; S.fdayM = ''; VIEW.customers.mount(); };
   ACT['fday-mv'] = function (el) { var ym = S.fdayM || fDay().slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + (+el.dataset.n); var d = new Date(y, m, 1); S.fdayM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); VIEW.customers.mount(); };
-  ACT['fday-pick'] = function (el) { var d = el.dataset.d; S.f.day = d === L.dayOf(now()) ? '' : d; S.f.mine = 'today'; S.fdayOpen = false; VIEW.customers.mount(); };
+  ACT['fday-pick'] = function (el) { S.tmcOpen = false; var d = el.dataset.d; S.f.day = d === L.dayOf(now()) ? '' : d; S.f.mine = 'today'; S.fdayOpen = false; VIEW.customers.mount(); };
   var BK1_API = 'https://book.gachicharim.com/api/';
   function bk1Load(force) {
     var b = S.bk1 || {};
@@ -5273,6 +5302,8 @@ window.CadotAdv = (function(){
       .catch(function () { if (S.modal !== m) return; m.busy = false; toast('연결이 끊겼습니다 — 다시 눌러 주세요'); renderModal(); });
   };
   document.addEventListener('input', function (ev) { if (ev.target.id === 'bk1-q' && S.modal && S.modal.type === 'bk1') { S.modal.q = ev.target.value; $('#bk1-found').innerHTML = bk1Found(ev.target.value); } });
+  ACT['tmc-open'] = function () { S.tmcOpen = !S.tmcOpen; S.tmcM = ''; if (S.tmcOpen) S.fdayOpen = false; VIEW.customers.mount(); };
+  ACT['tmc-mv'] = function (el) { var ym = S.tmcM || L.dayOf(now()).slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + (+el.dataset.n); var d = new Date(y, m, 1); S.tmcM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); VIEW.customers.mount(); };
   ACT['f-reset'] = function () { S.f = { q: '', flag: 'all', grp: 'all', staff: 'all', imp: '' }; VIEW.customers.mount(); };
   ACT['f-imp-clear'] = function () { S.f.imp = ''; VIEW.customers.mount(); };
   MODAL.sem = function (m) {

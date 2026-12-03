@@ -1010,6 +1010,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 <style>.tsb.tsoff{opacity:.55}</style>
 <style>.ftmtot{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:8px;background:#eef4ff;color:#344054;font-size:13px;white-space:nowrap}.ftmtot b{color:#0955f9;font-size:15px;font-variant-numeric:tabular-nums}.ftmtot em{font-style:normal;color:#667085;font-size:12px;margin-left:6px;padding-left:8px;border-left:1px solid #c7d7fe}</style>
 <style>button.ftmtot{border:0;font:inherit;cursor:pointer}button.ftmtot:hover{background:#dfe9ff}.fdc u{text-decoration:none;font-size:10px;color:#8a94a6;line-height:10px}</style>
+<style>.bkrsv{display:block;width:100%;text-align:left;border:0;border-left:3px solid #0955f9;background:#eef4ff;color:#0b3fb0;padding:3px 6px;margin-top:3px;font:inherit;font-size:11.5px;line-height:1.35;border-radius:0 2px 2px 0;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkrsv b{font-weight:700}.bkrsv.no{cursor:default;opacity:.75}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -1422,11 +1423,12 @@ window.CadotAdv = (function(){
       var rows=csvRows(t),h=-1,m={};
       rows.forEach(function(r,i){if(h<0&&r.indexOf('연락처')>=0)h=i});
       if(h<0)throw 0;
-      var H=rows[h],ip=H.indexOf('연락처'),ist=H.indexOf('상태'),iat=H.indexOf('접수일시'),iv=H.indexOf('방문 예정일시');
-      rows.slice(h+1).forEach(function(r){var ph=String(r[ip]||'').replace(/\D/g,''),l4=ph.slice(-4);if(ph.length<8||l4==='3791'||/취소/.test(r[ist]||''))return;m[l4]={at:r[iat]||'',visit:r[iv]||'',st:r[ist]||''}});
-      BK.map=m;BK.at=Date.now();BK.loading=false;update();
-    }).catch(function(){BK.loading=false;BK.at=Date.now()-5e5});
+      var H=rows[h],ip=H.indexOf('연락처'),ist=H.indexOf('상태'),iat=H.indexOf('접수일시'),iv=H.indexOf('방문 예정일시'),inm=H.indexOf('이름'),list=[];
+      rows.slice(h+1).forEach(function(r){var ph=String(r[ip]||'').replace(/\D/g,''),l4=ph.slice(-4);if(ph.length<8||l4==='3791'||/취소/.test(r[ist]||''))return;m[l4]={at:r[iat]||'',visit:r[iv]||'',st:r[ist]||''};list.push({l4:l4,nm:r[inm]||'',visit:r[iv]||'',st:r[ist]||''})});
+      BK.map=m;BK.list=list;BK.err='';BK.at=Date.now();BK.loading=false;try{window.dispatchEvent(new Event('cadotbk'))}catch(_){}update();
+    }).catch(function(e){BK.loading=false;BK.err=String(e&&e.stack||e);BK.at=Date.now()-5e5});
   }
+  window.CadotBK={get:function(){return BK},load:bkLoad};
   function bkOf(c){if(!BK.map)return null;var ph=String(c.phone||'').replace(/\D/g,'');return ph.length>=8?BK.map[ph.slice(-4)]||null:null}
   function tagOf(c){try{return window.CadotTag?window.CadotTag(c):null}catch(_){return null}}
 
@@ -2815,7 +2817,7 @@ window.CadotAdv = (function(){
           return semChip(s, n, +s.cap || 20, d < t);
         }).join('');
         cells += '<div class="mcell' + (inMonth ? '' : ' out') + (d === t ? ' today' : '') + (cal.isHoliday(d) ? ' hol' : '') + '"' + (writable() && d >= t ? ' data-act="sem-new" data-date="' + d + '"' : '') + '>' +
-          '<div class="mday num">' + (+d.slice(8, 10)) + (cal.isHoliday(d) ? ' <small>' + esc(cal.holidayName(d)) + '</small>' : '') + '</div>' + chips + bk1Cell(d) + '</div>';
+          '<div class="mday num">' + (+d.slice(8, 10)) + (cal.isHoliday(d) ? ' <small>' + esc(cal.holidayName(d)) + '</small>' : '') + '</div>' + chips + bkSheetCell(d) + bk1Cell(d) + '</div>';
         d = L.addDays(d, 1);
         if (i >= 34 && monthOf(d) !== ym && L.parse(d).getDay() === 1) break;
       }
@@ -5210,6 +5212,17 @@ window.CadotAdv = (function(){
     });
     return out;
   }
+  function bkSheetCell(d) {
+    var B = window.CadotBK && window.CadotBK.get(); if (window.CadotBK) window.CadotBK.load();
+    if (!B || !B.list) return '';
+    return B.list.filter(function (x) { return String(x.visit).slice(0, 10) === d; }).map(function (x) {
+      var tm = (String(x.visit).match(/(\d{1,2}:\d{2})/) || ['', ''])[1];
+      var hit = list().filter(function (y) { return String(y.c.phone || '').replace(/\D/g, '').slice(-4) === x.l4; })[0], nm = hit ? (hit.c.name || x.nm) : x.nm;
+      var t = '방문 예약 ' + x.visit + ' · ' + nm + ' · ' + x.st + (hit ? ' — 누르면 고객 카드' : ' — CRM에 없는 번호');
+      return hit ? '<button type="button" class="bkrsv" data-act="search-go" data-id="' + esc(hit.c.id) + '" title="' + esc(t) + '"><b>예약</b> ' + esc(tm) + ' ' + esc(nm) + '</button>'
+        : '<span class="bkrsv no" title="' + esc(t) + '"><b>예약</b> ' + esc(tm) + ' ' + esc(nm) + '</span>';
+    }).join('');
+  }
   function bk1Cell(d) {
     var j = S.bk1 && S.bk1.data, v = j && j.days && j.days[d];
     if (!v || !v.slots || !v.slots.length || d < today()) return '';
@@ -5319,6 +5332,7 @@ window.CadotAdv = (function(){
   document.addEventListener('input', function (ev) { if (ev.target.id === 'bk1-q' && S.modal && S.modal.type === 'bk1') { S.modal.q = ev.target.value; $('#bk1-found').innerHTML = bk1Found(ev.target.value); } });
   ACT['tmc-open'] = function () { S.tmcOpen = !S.tmcOpen; S.tmcM = ''; if (S.tmcOpen) S.fdayOpen = false; VIEW.customers.mount(); };
   ACT['tmc-mv'] = function (el) { var ym = S.tmcM || L.dayOf(now()).slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + (+el.dataset.n); var d = new Date(y, m, 1); S.tmcM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); VIEW.customers.mount(); };
+  window.addEventListener('cadotbk', function () { if (S.view === 'calendar' && $('#cal-body')) VIEW.calendar.update(); });
   ACT['f-reset'] = function () { S.f = { q: '', flag: 'all', grp: 'all', staff: 'all', imp: '' }; VIEW.customers.mount(); };
   ACT['f-imp-clear'] = function () { S.f.imp = ''; VIEW.customers.mount(); };
   MODAL.sem = function (m) {

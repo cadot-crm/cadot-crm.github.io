@@ -1423,8 +1423,8 @@ window.CadotAdv = (function(){
       var rows=csvRows(t),h=-1,m={};
       rows.forEach(function(r,i){if(h<0&&r.indexOf('연락처')>=0)h=i});
       if(h<0)throw 0;
-      var H=rows[h],ip=H.indexOf('연락처'),ist=H.indexOf('상태'),iat=H.indexOf('접수일시'),iv=H.indexOf('방문 예정일시'),inm=H.indexOf('이름'),list=[];
-      rows.slice(h+1).forEach(function(r){var ph=String(r[ip]||'').replace(/\D/g,''),l4=ph.slice(-4);if(ph.length<8||l4==='3791'||/취소/.test(r[ist]||''))return;m[l4]={at:r[iat]||'',visit:r[iv]||'',st:r[ist]||''};list.push({l4:l4,nm:r[inm]||'',visit:r[iv]||'',st:r[ist]||''})});
+      var H=rows[h],fi=function(re){for(var j=0;j<H.length;j++)if(re.test(H[j]))return j;return -1},ip=H.indexOf('연락처'),ist=fi(/상태/),iat=fi(/접수/),iv=fi(/방문/),inm=fi(/이름|성함/),list=[];
+      rows.slice(h+1).forEach(function(r){var mm=String(r[ip]||'').match(/(\d{4})\D*$/),l4=mm?mm[1]:'';if(!l4||l4==='3791'||/취소/.test(r[ist]||''))return;m[l4]={at:r[iat]||'',visit:r[iv]||'',st:r[ist]||''};list.push({l4:l4,nm:r[inm]||'',visit:r[iv]||'',st:r[ist]||''})});
       BK.map=m;BK.list=list;BK.err='';BK.at=Date.now();BK.loading=false;try{window.dispatchEvent(new Event('cadotbk'))}catch(_){}update();
     }).catch(function(e){BK.loading=false;BK.err=String(e&&e.stack||e);BK.at=Date.now()-5e5});
   }

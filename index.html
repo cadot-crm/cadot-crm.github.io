@@ -1431,8 +1431,8 @@ window.CadotAdv = (function(){
       if(/meta|메타|페이스북|인스타/i.test(c.src||''))o.crm.meta++;else o.crm.etc++;
       var t=tagOf(c);
       if(!t)o.crm.none++;else if(t.call==='연결')o.crm.conn++;else if(t.call==='부재')o.crm.na++;
-      if(t&&(t.cons==='긍정'||t.cons==='확정'))o.crm.pos++; if(t&&t.cons==='부정')o.crm.neg++;
-      if(t&&t.conv==='O'){o.crm.ok++;var ok=okAt(c);o.crm.okList.push({id:c.id,nm:c.name||'(이름 없음)',at:ok.at,by:ok.by,how:ok.how})}
+      if(t&&t.cons==='긍정')o.crm.pos++; if(t&&t.cons==='부정')o.crm.neg++;
+      if(t&&t.cons==='확정'){o.crm.ok++;var ok=okAt(c);o.crm.okList.push({id:c.id,nm:c.name||'(이름 없음)',at:ok.at,by:ok.by,how:ok.how})}
       if(t&&t.conv==='X'&&t.why)o.crm.why[t.why]=(o.crm.why[t.why]||0)+1;
       if(c.rsv&&c.rsv.date&&c.visit!=='취소')o.crm.rsv++;
       if(c.visit==='참석')o.crm.att++;
@@ -1523,7 +1523,7 @@ window.CadotAdv = (function(){
     POP['f-clk']={t:'광고 클릭',v:n0(o.clk)+'번',sub:'광고별 링크 클릭',rows:rowsOf(adMap(function(b){return b.clk})),unit:'번',note:'링크 클릭 = 신청서 열기. 좋아요·더보기 등을 포함한 전체 클릭은 '+n0(o.meta.clkAll)+'번.',src:src};
     POP['f-lead']={t:'상담 신청',v:n0(o.leads)+'건',sub:'경로별 신청',rows:[['메타 신청서',o.crm.meta],['기타(직접 등록 등)',o.crm.etc]],unit:'건',note:'CRM 접수 기록(접수일 기준, 무효 '+o.crm.inv+'건 제외). 메타가 센 신청은 '+n0(o.meta.lead)+'건.',src:'CRM'};
     POP['f-conn']={t:'TM 통화 연결',v:n0(o.crm.conn)+'명',sub:'이 기간 신청자의 최근 통화 결과',rows:[['연결',o.crm.conn],['부재',o.crm.na],['아직 통화 기록 없음',o.crm.none],['기타(결번·오신청 등)',Math.max(0,o.leads-o.crm.conn-o.crm.na-o.crm.none)]],unit:'명',note:'고객 카드의 마지막 TM 태그 기준(태그가 없으면 통화 결과 버튼 기록).',src:'CRM'};
-    POP['f-ok']={t:'예약·상담 성공',v:n0(o.crm.ok)+'명',sub:'단계별 인원',rows:[['신청',o.leads],['통화 연결',o.crm.conn],['긍정',o.crm.pos],['성공(O)',o.crm.ok],['세미나 예약 잡힘',o.crm.rsv],['세미나 참석',o.crm.att],['계약',o.crm.con]],unit:'명',note:'성공(O) = TM 태그 성공 또는 예약확정·1:1상담.',src:'CRM'};
+    POP['f-ok']={t:'예약·상담 성공',v:n0(o.crm.ok)+'명',sub:'단계별 인원',rows:[['신청',o.leads],['통화 연결',o.crm.conn],['긍정(미확정)',o.crm.pos],['확정',o.crm.ok],['세미나 예약 잡힘',o.crm.rsv],['세미나 참석',o.crm.att],['계약',o.crm.con]],unit:'명',note:'성공 = TM 상담결과 「확정」 또는 통화 결과 예약확정·1:1상담. 긍정만 받은 고객은 빠집니다.',src:'CRM'};
     POP['c-1']={t:'노출 → 클릭 (클릭률)',v:c1==null?'—':c1.toFixed(2)+'%',calc:'링크 클릭 '+n0(o.clk)+' ÷ 노출 '+n0(o.imp),goal:'기준 1% 이상 달성 · 0.5% 이상 적정',sub:'광고별 클릭률(%)',rows:list.map(function(x){return [esc(x.a.name||x.k),x.b.imp?x.b.clk/x.b.imp*100:0]}).sort(function(a,b){return b[1]-a[1]}),unit:'%',dec:2,src:src};
     POP['c-2']={t:'클릭 → 신청 (신청률)',v:c2==null?'—':c2.toFixed(1)+'%',calc:'CRM 신청 '+o.leads+' ÷ 링크 클릭 '+n0(o.clk),goal:'기준 15% 이상 달성 · 8% 이상 적정',sub:'광고별 신청률(메타 신청 ÷ 클릭, %)',rows:list.map(function(x){return [esc(x.a.name||x.k),x.b.clk?x.b.lead/x.b.clk*100:0]}).sort(function(a,b){return b[1]-a[1]}),unit:'%',dec:1,src:src};
     POP['c-3']={t:'신청 → 통화 연결',v:c3==null?'—':c3.toFixed(0)+'%',calc:'연결 '+o.crm.conn+' ÷ 신청 '+o.leads,goal:'기준 50% 이상 달성 · 30% 이상 적정',sub:'최근 통화 결과',rows:POP['f-conn'].rows,unit:'명',src:'CRM'};

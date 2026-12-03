@@ -2817,14 +2817,14 @@ window.CadotAdv = (function(){
           return semChip(s, n, +s.cap || 20, d < t);
         }).join('');
         cells += '<div class="mcell' + (inMonth ? '' : ' out') + (d === t ? ' today' : '') + (cal.isHoliday(d) ? ' hol' : '') + '"' + (writable() && d >= t ? ' data-act="sem-new" data-date="' + d + '"' : '') + '>' +
-          '<div class="mday num">' + (+d.slice(8, 10)) + (cal.isHoliday(d) ? ' <small>' + esc(cal.holidayName(d)) + '</small>' : '') + '</div>' + chips + bkSheetCell(d) + bk1Cell(d) + '</div>';
+          '<div class="mday num">' + (+d.slice(8, 10)) + (cal.isHoliday(d) ? ' <small>' + esc(cal.holidayName(d)) + '</small>' : '') + '</div>' + chips + bkSheetCell(d) + '</div>';
         d = L.addDays(d, 1);
         if (i >= 34 && monthOf(d) !== ym && L.parse(d).getDay() === 1) break;
       }
       var monthSems = sems.filter(function (s) { return monthOf(s.date) === ym; });
       var total = monthSems.reduce(function (a, s) { return a + (bm[s.date + '|' + s.time] || []).length; }, 0);
       $('#cal-body').innerHTML = '<div class="mgrid">' + head + cells + '</div>' +
-        '<p class="hint" style="margin-top:10px"><span class="bk1chip" style="display:inline-block;width:auto">1:1</span> = 가치차림 예약 사이트의 1:1 방문 상담 빈 시간' + (S.bk1 && S.bk1.at ? ' (' + bk1When() + ' 확인' + (S.bk1.err ? ' · 불러오기 실패' : '') + ')' : '') + ' — 누르면 고객 골라 예약. <button class="linkbtn" data-act="bk1-reload">↻ 새로 불러오기</button><br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>';
+        '<p class="hint" style="margin-top:10px"><span class="bkrsv" style="display:inline-block;width:auto">예약</span> = 가치차림 예약 사이트에 잡힌 1:1 방문 상담 · 누르면 고객 카드<br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>';
     }
   };
   // ---------------------------------------------------------------- 보기: 통화 도우미

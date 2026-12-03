@@ -1413,6 +1413,21 @@ window.CadotAdv = (function(){
     if(ks.length){var k=ks[ks.length-1];return {at:k.at,by:k.by||'',how:k.res}}
     return {at:'',by:'',how:''};
   }
+  // 방문 예약 시트(book.gachicharim.com 접수분) — 연락처 뒷 4자리가 맞는 CRM 고객 = 예약 완료 · 3791(테스트 번호)·취소 제외 (2026-12-03)
+  var BK={map:null,at:0,loading:false,url:'https://docs.google.com/spreadsheets/d/1An0HTSqICpVpZOLiYUk4XjALTjrPN4reCvi3D3ao9uw/export?format=csv'};
+  function csvRows(t){var R=[],r=[],f='',q=false;for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(f);R.push(r);r=[];f=''}else f+=ch}if(f||r.length){r.push(f);R.push(r)}return R}
+  function bkLoad(){
+    if(BK.loading||(BK.at&&Date.now()-BK.at<6e5))return; BK.loading=true;
+    fetch(BK.url,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      var rows=csvRows(t),h=-1,m={};
+      rows.forEach(function(r,i){if(h<0&&r.indexOf('연락처')>=0)h=i});
+      if(h<0)throw 0;
+      var H=rows[h],ip=H.indexOf('연락처'),ist=H.indexOf('상태'),iat=H.indexOf('접수일시'),iv=H.indexOf('방문 예정일시');
+      rows.slice(h+1).forEach(function(r){var ph=String(r[ip]||'').replace(/\D/g,''),l4=ph.slice(-4);if(ph.length<8||l4==='3791'||/취소/.test(r[ist]||''))return;m[l4]={at:r[iat]||'',visit:r[iv]||'',st:r[ist]||''}});
+      BK.map=m;BK.at=Date.now();BK.loading=false;update();
+    }).catch(function(){BK.loading=false;BK.at=Date.now()-5e5});
+  }
+  function bkOf(c){if(!BK.map)return null;var ph=String(c.phone||'').replace(/\D/g,'');return ph.length>=8?BK.map[ph.slice(-4)]||null:null}
   function tagOf(c){try{return window.CadotTag?window.CadotTag(c):null}catch(_){return null}}
 
   function agg(r){
@@ -1432,7 +1447,7 @@ window.CadotAdv = (function(){
       var t=tagOf(c);
       if(!t)o.crm.none++;else if(t.call==='연결')o.crm.conn++;else if(t.call==='부재')o.crm.na++;
       if(t&&t.cons==='긍정')o.crm.pos++; if(t&&t.cons==='부정')o.crm.neg++;
-      if(t&&t.cons==='확정'){o.crm.ok++;var ok=okAt(c);o.crm.okList.push({id:c.id,nm:c.name||'(이름 없음)',at:ok.at,by:ok.by,how:ok.how})}
+      var bk=bkOf(c);if(BK.map?bk:(t&&t.cons==='확정')){o.crm.ok++;var ok=bk?{at:String(bk.at).replace(' ','T'),by:'',how:'방문 예약 '+bk.visit}:okAt(c);o.crm.okList.push({id:c.id,nm:c.name||'(이름 없음)',at:ok.at,by:ok.by,how:ok.how})}
       if(t&&t.conv==='X'&&t.why)o.crm.why[t.why]=(o.crm.why[t.why]||0)+1;
       if(c.rsv&&c.rsv.date&&c.visit!=='취소')o.crm.rsv++;
       if(c.visit==='참석')o.crm.att++;
@@ -1523,7 +1538,7 @@ window.CadotAdv = (function(){
     POP['f-clk']={t:'광고 클릭',v:n0(o.clk)+'번',sub:'광고별 링크 클릭',rows:rowsOf(adMap(function(b){return b.clk})),unit:'번',note:'링크 클릭 = 신청서 열기. 좋아요·더보기 등을 포함한 전체 클릭은 '+n0(o.meta.clkAll)+'번.',src:src};
     POP['f-lead']={t:'상담 신청',v:n0(o.leads)+'건',sub:'경로별 신청',rows:[['메타 신청서',o.crm.meta],['기타(직접 등록 등)',o.crm.etc]],unit:'건',note:'CRM 접수 기록(접수일 기준, 무효 '+o.crm.inv+'건 제외). 메타가 센 신청은 '+n0(o.meta.lead)+'건.',src:'CRM'};
     POP['f-conn']={t:'TM 통화 연결',v:n0(o.crm.conn)+'명',sub:'이 기간 신청자의 최근 통화 결과',rows:[['연결',o.crm.conn],['부재',o.crm.na],['아직 통화 기록 없음',o.crm.none],['기타(결번·오신청 등)',Math.max(0,o.leads-o.crm.conn-o.crm.na-o.crm.none)]],unit:'명',note:'고객 카드의 마지막 TM 태그 기준(태그가 없으면 통화 결과 버튼 기록).',src:'CRM'};
-    POP['f-ok']={t:'예약·상담 성공',v:n0(o.crm.ok)+'명',sub:'단계별 인원',rows:[['신청',o.leads],['통화 연결',o.crm.conn],['긍정(미확정)',o.crm.pos],['확정',o.crm.ok],['세미나 예약 잡힘',o.crm.rsv],['세미나 참석',o.crm.att],['계약',o.crm.con]],unit:'명',note:'성공 = TM 상담결과 「확정」 또는 통화 결과 예약확정·1:1상담. 긍정만 받은 고객은 빠집니다.',src:'CRM'};
+    POP['f-ok']={t:'예약·상담 성공',v:n0(o.crm.ok)+'명',sub:'단계별 인원',rows:[['신청',o.leads],['통화 연결',o.crm.conn],['긍정(미확정)',o.crm.pos],['확정',o.crm.ok],['세미나 예약 잡힘',o.crm.rsv],['세미나 참석',o.crm.att],['계약',o.crm.con]],unit:'명',note:'성공 = 방문 예약 시트(book.gachicharim.com 접수분)와 연락처 뒷 4자리가 맞는 고객 · 테스트 번호·취소 제외. 시트를 못 읽으면 TM 상담결과 「확정」으로 셉니다.',src:'CRM'};
     POP['c-1']={t:'노출 → 클릭 (클릭률)',v:c1==null?'—':c1.toFixed(2)+'%',calc:'링크 클릭 '+n0(o.clk)+' ÷ 노출 '+n0(o.imp),goal:'기준 1% 이상 달성 · 0.5% 이상 적정',sub:'광고별 클릭률(%)',rows:list.map(function(x){return [esc(x.a.name||x.k),x.b.imp?x.b.clk/x.b.imp*100:0]}).sort(function(a,b){return b[1]-a[1]}),unit:'%',dec:2,src:src};
     POP['c-2']={t:'클릭 → 신청 (신청률)',v:c2==null?'—':c2.toFixed(1)+'%',calc:'CRM 신청 '+o.leads+' ÷ 링크 클릭 '+n0(o.clk),goal:'기준 15% 이상 달성 · 8% 이상 적정',sub:'광고별 신청률(메타 신청 ÷ 클릭, %)',rows:list.map(function(x){return [esc(x.a.name||x.k),x.b.clk?x.b.lead/x.b.clk*100:0]}).sort(function(a,b){return b[1]-a[1]}),unit:'%',dec:1,src:src};
     POP['c-3']={t:'신청 → 통화 연결',v:c3==null?'—':c3.toFixed(0)+'%',calc:'연결 '+o.crm.conn+' ÷ 신청 '+o.leads,goal:'기준 50% 이상 달성 · 30% 이상 적정',sub:'최근 통화 결과',rows:POP['f-conn'].rows,unit:'명',src:'CRM'};
@@ -1653,12 +1668,12 @@ window.CadotAdv = (function(){
     legend(); requestAnimationFrame(chart);
   }
   function mount(v){
-    view=v; wire(); close();
+    bkLoad(); view=v; wire(); close();
     var b=build(); lastSig=b.sig; v.innerHTML=b.html; legend();
     requestAnimationFrame(chart);
   }
   function update(){
-    if(!view||!document.body.contains(view))return;
+    if(!view||!document.body.contains(view))return; bkLoad();
     if(build().sig!==lastSig)paint(true);
   }
   return {mount:mount, close:close, render:chart, update:update};

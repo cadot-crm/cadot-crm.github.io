@@ -1011,6 +1011,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 <style>.ftmtot{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:8px;background:#eef4ff;color:#344054;font-size:13px;white-space:nowrap}.ftmtot b{color:#0955f9;font-size:15px;font-variant-numeric:tabular-nums}.ftmtot em{font-style:normal;color:#667085;font-size:12px;margin-left:6px;padding-left:8px;border-left:1px solid #c7d7fe}</style>
 <style>button.ftmtot{border:0;font:inherit;cursor:pointer}button.ftmtot:hover{background:#dfe9ff}.fdc u{text-decoration:none;font-size:10px;color:#8a94a6;line-height:10px}</style>
 <style>.bkrsv{display:block;width:100%;text-align:left;border:0;border-left:3px solid #0955f9;background:#eef4ff;color:#0b3fb0;padding:3px 6px;margin-top:3px;font:inherit;font-size:11.5px;line-height:1.35;border-radius:0 2px 2px 0;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkrsv b{font-weight:700}.bkrsv.no{cursor:default;opacity:.75}</style>
+<style>.bk1free{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed #e4e7ec}.bk1free .inp{width:auto;height:32px;padding:0 8px}.bkrsv.sp{border-left-color:#7a5af8;background:#f4f3ff;color:#4a1fb8}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -5214,13 +5215,20 @@ window.CadotAdv = (function(){
   }
   function bkSheetCell(d) {
     var B = window.CadotBK && window.CadotBK.get(); if (window.CadotBK) window.CadotBK.load();
-    if (!B || !B.list) return '';
+    if (!B || !B.list) return bkSpCell(d, B);
     return B.list.filter(function (x) { return String(x.visit).slice(0, 10) === d; }).map(function (x) {
       var tm = (String(x.visit).match(/(\d{1,2}:\d{2})/) || ['', ''])[1];
       var hit = list().filter(function (y) { return String(y.c.phone || '').replace(/\D/g, '').slice(-4) === x.l4; })[0], nm = hit ? (hit.c.name || x.nm) : x.nm;
       var t = '방문 예약 ' + x.visit + ' · ' + nm + ' · ' + x.st + (hit ? ' — 누르면 고객 카드' : ' — CRM에 없는 번호');
       return hit ? '<button type="button" class="bkrsv" data-act="search-go" data-id="' + esc(hit.c.id) + '" title="' + esc(t) + '"><b>예약</b> ' + esc(tm) + ' ' + esc(nm) + '</button>'
         : '<span class="bkrsv no" title="' + esc(t) + '"><b>예약</b> ' + esc(tm) + ' ' + esc(nm) + '</span>';
+    }).join('') + bkSpCell(d, B);
+  }
+  function bkSpCell(d, B) {
+    var inSheet = {}; ((B && B.list) || []).forEach(function (x) { if (String(x.visit).slice(0, 10) === d) inSheet[x.l4] = 1; });
+    return list().filter(function (x) { var b = x.c.bk1; return b && b.sp && !b.demo && b.date === d && !inSheet[String(x.c.phone || '').replace(/[^0-9]/g, '').slice(-4)]; }).map(function (x) {
+      var b = x.c.bk1;
+      return '<button type="button" class="bkrsv sp" data-act="search-go" data-id="' + esc(x.c.id) + '" title="특별 시간 예약 ' + esc(b.date + ' ' + b.time) + ' · ' + esc(x.c.name || '') + ' — 누르면 고객 카드"><b>예약</b> ' + esc(b.time) + ' ' + esc(x.c.name || '') + '</button>';
     }).join('');
   }
   function bk1Cell(d) {
@@ -5244,7 +5252,7 @@ window.CadotAdv = (function(){
     var id = esc(c.id), w = writable(), b = c.bk1, days = bk1Days(), quick = [];
     days.forEach(function (x) { x.times.forEach(function (tm) { if (quick.length < 4) quick.push({ date: x.date, time: tm }); }); });
     bk1Load();
-    var now0 = b ? '<p class="bk1now"><b>' + esc(L.kDate(b.date)) + ' ' + esc(L.kTime(b.time)) + '</b> 예약됨' + (b.no ? ' <span class="muted small">· 예약번호 ' + esc(b.no) + '</span>' : '') + ' <span class="muted small">· ' + esc(mdt(b.at)) + ' ' + esc(b.by || '') + (b.demo ? ' · 연습' : '') + '</span></p>' : '';
+    var now0 = b ? '<p class="bk1now"><b>' + esc(L.kDate(b.date)) + ' ' + esc(L.kTime(b.time)) + '</b> 예약됨' + (b.sp ? ' <span class="pill new">' + (b.sp === 'crm' ? 'CRM 기록만' : '특별 시간') + '</span>' : '') + (b.no ? ' <span class="muted small">· 예약번호 ' + esc(b.no) + '</span>' : '') + ' <span class="muted small">· ' + esc(mdt(b.at)) + ' ' + esc(b.by || '') + (b.demo ? ' · 연습' : '') + '</span></p>' : '';
     var q = w ? (quick.length ? '<div class="bk1q">' + quick.map(function (s) { return '<button type="button" class="tgb" data-act="bk1-open" data-id="' + id + '" data-date="' + s.date + '" data-time="' + s.time + '">' + md(s.date) + ' ' + s.time + '</button>'; }).join('') + '<button type="button" class="linkbtn" data-act="bk1-open" data-id="' + id + '">다른 날짜 ›</button></div>'
       : '<p class="muted small">' + (S.bk1 && S.bk1.err ? '빈 시간을 못 불러왔습니다 <button class="linkbtn" data-act="bk1-reload">다시</button>' : S.bk1 && S.bk1.data ? '예약 가능한 빈 시간이 없습니다' : '빈 시간 불러오는 중…') + '</p>') : '';
     return '<div class="dsec bk1sec"><h3>1:1 방문 상담 예약<span class="r">' + bk1Btn() + '</span></h3><div class="pad">' + now0 + q + '</div></div>';
@@ -5264,10 +5272,10 @@ window.CadotAdv = (function(){
   }
   MODAL.bk1 = function (m) {
     var c = m.id ? C()[m.id] : null, days = bk1Days(), b = S.bk1 || {};
-    if (m.date && !days.some(function (x) { return x.date === m.date; })) m.date = '';
-    if (!m.date && days[0]) m.date = days[0].date;
+    if (!m.free && m.date && !days.some(function (x) { return x.date === m.date; })) m.date = '';
+    if (!m.free && !m.date && days[0]) m.date = days[0].date;
     var day = days.filter(function (x) { return x.date === m.date; })[0];
-    if (m.time && (!day || day.times.indexOf(m.time) < 0)) m.time = '';
+    if (!m.free && m.time && (!day || day.times.indexOf(m.time) < 0)) m.time = '';
     var who = c ? '<p><b>' + esc(c.name) + '</b> <span class="num muted">' + phoneDisp(c.phone) + '</span>' + (c.bk1 ? ' <span class="muted small">· 이미 1:1 예약 ' + md(c.bk1.date) + ' ' + esc(c.bk1.time) + '</span>' : '') + ' <button class="linkbtn" data-act="bk1-who" data-id="">다른 고객</button></p>'
       : '<label class="field"><span>고객 찾기(이름·번호)</span><input class="inp" id="bk1-q" value="' + esc(m.q || '') + '" placeholder="등록된 고객" autofocus></label><div id="bk1-found" class="small">' + bk1Found(m.q) + '</div>';
     var wk = {}, wks = [], m0 = mondayOf(today());
@@ -5280,7 +5288,8 @@ window.CadotAdv = (function(){
       '<label class="field"><span>메모(TM 내용 · 200자)</span><textarea class="inp" id="bk1-memo" maxlength="200" rows="3">' + esc(m.memo || '') + '</textarea></label>' : '';
     var ok = c && m.date && m.time;
     return mh('1:1 방문 상담 예약', '가치차림 예약 사이트에 바로 들어갑니다' + (S.demo ? ' · 연습 모드라 실제로는 안 보냄' : '')) + '<div class="mb">' + who +
-      '<div><b class="small">날짜</b> ' + bk1Btn() + '' + dates + '</div>' + (day ? '<div><b class="small">시간</b>' + times + '</div>' : '') + form +
+      '<div><b class="small">날짜</b> ' + bk1Btn() + '' + dates + '</div>' + (day ? '<div><b class="small">시간</b>' + times + '</div>' : '') +
+      '<div class="bk1free"><b class="small">다른 날짜 · 시간 직접</b><input type="date" class="inp" id="bk1-fd" min="' + today() + '" value="' + (m.free ? esc(m.date || '') : '') + '"><input type="time" class="inp" id="bk1-ft" step="600" value="' + (m.free ? esc(m.time || '') : '') + '">' + (m.free ? '<span class="muted small">정규 시간 밖 → 예약 사이트엔 특별 시간 요청으로 들어갑니다</span>' : '') + '</div>' + form +
       '<p class="hint">서울 서초구 효령로 83 이케이빌딩 1층 케닷 · 예약 변경·취소는 예약 사이트에서 안 되니 카카오톡 「가치차림 파트너」 채널로 처리합니다.</p></div>' +
       '<footer><button class="btn" data-act="modal-close">닫기</button><button class="btn primary" data-act="bk1-save"' + (ok && !m.busy ? '' : ' disabled') + '>' + (m.busy ? '예약 중…' : ok ? md(m.date) + ' ' + m.time + ' 예약 확정' : c ? '날짜 · 시간을 고르세요' : '고객을 고르세요') + '</button></footer>';
   };
@@ -5289,6 +5298,7 @@ window.CadotAdv = (function(){
     edit(id, function (c) {
       c.bk1 = { date: dt, time: tm, no: data.bookingNo || '', at: now(), by: opName() };
       if (data.demo) c.bk1.demo = 1;
+      if (data.sp) c.bk1.sp = data.sp;
       (c.bk1Hist = c.bk1Hist || []).push(c.bk1);
       (c.calls = c.calls || []).push({ at: now(), res: '1:1상담', by: opName(), note: '1:1 방문 예약 ' + md(dt) + ' ' + tm + (data.bookingNo ? ' · ' + data.bookingNo : '') });
       logPush(c, '예약', '1:1 방문 상담 예약 ' + L.kDate(dt) + ' ' + L.kTime(tm) + (data.bookingNo ? ' · 예약번호 ' + data.bookingNo : ''));
@@ -5306,8 +5316,8 @@ window.CadotAdv = (function(){
   ACT['bk1-reload'] = function () { bk1Load(true); bk1Paint(); };
   function bk1Paint() { $$('.bk1rf').forEach(function (e) { e.disabled = true; e.textContent = '불러오는 중…'; }); }
   ACT['bk1-who'] = function (el) { var m = S.modal; if (!m || m.type !== 'bk1') return; bk1Keep(m); bk1Set(m, el.dataset.id); if (!el.dataset.id) { m.name = m.phone = m.memo = ''; } renderModal(); };
-  ACT['bk1-date'] = function (el) { var m = S.modal; bk1Keep(m); m.date = el.dataset.date; m.time = ''; renderModal(); };
-  ACT['bk1-time'] = function (el) { var m = S.modal; bk1Keep(m); m.time = el.dataset.time; renderModal(); };
+  ACT['bk1-date'] = function (el) { var m = S.modal; bk1Keep(m); m.free = false; m.date = el.dataset.date; m.time = ''; renderModal(); };
+  ACT['bk1-time'] = function (el) { var m = S.modal; bk1Keep(m); m.free = false; m.time = el.dataset.time; renderModal(); };
   ACT['bk1-save'] = function () {
     var m = S.modal; if (!m || m.type !== 'bk1' || m.busy) return; bk1Keep(m);
     var name = (m.name || '').trim(), phone = bk1Phone(m.phone), memo = (m.memo || '').trim().slice(0, 200);
@@ -5315,6 +5325,23 @@ window.CadotAdv = (function(){
     if (name.length < 2) { toast('성함을 적어 주세요'); return; }
     if (!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) { toast('휴대폰 번호를 확인해 주세요'); return; }
     m.phone = phone;
+    var isSlot = bk1Days().some(function (x) { return x.date === m.date && x.times.indexOf(m.time) >= 0; });
+    if (m.free && !isSlot) {
+      if (S.demo) { bk1Done(m, { ok: true, date: m.date, time: m.time, bookingNo: 'DEMO', demo: 1, sp: 'req' }); return; }
+      if (!confirm(name + '님 ' + L.kDate(m.date) + ' ' + L.kTime(m.time) + ' — 정규 시간 밖이라 예약 사이트에 특별 시간 요청으로 넣고 CRM엔 예약으로 기록합니다.')) return;
+      m.busy = true; renderModal();
+      fetch(BK1_API + 'requests', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ candidates: [{ date: m.date, time: m.time }], name: name, phone: phone, reason: memo, consent: true, sessionId: 'crm-' + m.id }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (S.modal !== m) return;
+          m.busy = false;
+          if (x.ok && x.j.ok) { bk1Done(m, { ok: true, date: m.date, time: m.time, sp: 'req' }); return; }
+          if (confirm('예약 사이트가 이 시간은 받지 않습니다' + (x.j.message ? ' (' + x.j.message + ')' : '') + '.\nCRM에만 예약으로 기록할까요?')) { bk1Done(m, { ok: true, date: m.date, time: m.time, sp: 'crm' }); return; }
+          renderModal();
+        })
+        .catch(function () { if (S.modal !== m) return; m.busy = false; toast('연결이 끊겼습니다 — 다시 눌러 주세요'); renderModal(); });
+      return;
+    }
     if (S.demo) { bk1Done(m, { ok: true, date: m.date, time: m.time, bookingNo: 'DEMO', demo: 1 }); return; }
     if (!confirm(name + '님 ' + L.kDate(m.date) + ' ' + L.kTime(m.time) + ' 1:1 방문 상담을 실제로 예약합니다.')) return;
     m.busy = true; renderModal();
@@ -5329,6 +5356,7 @@ window.CadotAdv = (function(){
       })
       .catch(function () { if (S.modal !== m) return; m.busy = false; toast('연결이 끊겼습니다 — 다시 눌러 주세요'); renderModal(); });
   };
+  document.addEventListener('change', function (ev) { var id = ev.target.id, m = S.modal; if ((id !== 'bk1-fd' && id !== 'bk1-ft') || !m || m.type !== 'bk1') return; var fd = $('#bk1-fd').value, ft = $('#bk1-ft').value; bk1Keep(m); m.free = true; m.date = fd; m.time = ft; renderModal(); });
   document.addEventListener('input', function (ev) { if (ev.target.id === 'bk1-q' && S.modal && S.modal.type === 'bk1') { S.modal.q = ev.target.value; $('#bk1-found').innerHTML = bk1Found(ev.target.value); } });
   ACT['tmc-open'] = function () { S.tmcOpen = !S.tmcOpen; S.tmcM = ''; if (S.tmcOpen) S.fdayOpen = false; VIEW.customers.mount(); };
   ACT['tmc-mv'] = function (el) { var ym = S.tmcM || L.dayOf(now()).slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + (+el.dataset.n); var d = new Date(y, m, 1); S.tmcM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); VIEW.customers.mount(); };

@@ -1012,6 +1012,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 <style>button.ftmtot{border:0;font:inherit;cursor:pointer}button.ftmtot:hover{background:#dfe9ff}.fdc u{text-decoration:none;font-size:10px;color:#8a94a6;line-height:10px}</style>
 <style>.bkrsv{display:block;width:100%;text-align:left;border:0;border-left:3px solid #0955f9;background:#eef4ff;color:#0b3fb0;padding:3px 6px;margin-top:3px;font:inherit;font-size:11.5px;line-height:1.35;border-radius:0 2px 2px 0;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkrsv b{font-weight:700}.bkrsv.no{cursor:default;opacity:.75}</style>
 <style>.bk1free{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed #e4e7ec}.bk1free .inp{width:auto;height:32px;padding:0 8px}.bkrsv.sp{border-left-color:#7a5af8;background:#f4f3ff;color:#4a1fb8}</style>
+<style>.rev-tool{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}.rev-q{flex:1;min-width:240px;max-width:420px}.rev-found{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;min-height:4px}.rev-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.rev-k{background:#fff;border:1px solid #eaecf0;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}.rev-k span{font-size:13px;color:#667085}.rev-k b{font-size:26px;font-weight:700;color:#101828}.rev-k b em{font-style:normal;font-size:14px;font-weight:600;margin-left:2px;color:#475467}.rev-k small{font-size:12px;color:#8a94a6}.rev-k.ok b{color:#067647}.rev-k.bad b{color:#b42318}.rev-w{overflow-x:auto;padding:0}.rev-t{width:100%;min-width:560px;border-collapse:collapse;font-size:13.5px}.rev-t th{text-align:left;font-size:12px;color:#667085;font-weight:600;border-bottom:1px solid #eaecf0}.rev-t tbody tr+tr td{border-top:1px solid #f2f4f7}.rev-t td,.rev-t th{padding:10px 12px}.rev-t .r{text-align:right}.rev-t tr.tot td{border-top:2px solid #eaecf0;font-weight:700}@media (max-width:720px){.rev-kpis{grid-template-columns:1fr}}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -1660,7 +1661,7 @@ window.CadotAdv = (function(){
     try{PER=localStorage.getItem('cadot-adv-per')||PER}catch(_){}
     if(window.CADOT_ADS_DEMO){AD=window.CADOT_ADS_DEMO;adLoaded=true;return}
     if(window.claude&&window.claude.use)window.claude.use('db').then(function(db){
-      db.doc('adstats/daily').onSnapshot(function(s){AD=s.exists?s.data():null;adLoaded=true;paint(true)},function(){adLoaded=true;paint(true)});
+      db.doc('adstats/daily').onSnapshot(function(s){AD=s.exists?s.data():null;adLoaded=true;paint(true);try{window.dispatchEvent(new Event('cadotad'))}catch(_){}},function(){adLoaded=true;paint(true)});
     },function(){adLoaded=true;paint(true)});
     else adLoaded=true;
   }
@@ -1679,7 +1680,9 @@ window.CadotAdv = (function(){
     if(!view||!document.body.contains(view))return; bkLoad();
     if(build().sig!==lastSig)paint(true);
   }
-  return {mount:mount, close:close, render:chart, update:update};
+  /* 매출 탭용: 기간 메타 광고비 합계 (2026-12-04) */
+  function spend(s,e){wire();var v=0;if(AD&&AD.meta)AD.meta.days.forEach(function(x){if(x.d>=s&&x.d<=e)v+=+x.spend||0});return {v:v,ready:adLoaded,since:(AD&&AD.since)||''}}
+  return {mount:mount, close:close, render:chart, update:update, spend:spend};
 })();
 
 </script>
@@ -2055,8 +2058,9 @@ window.CadotAdv = (function(){
 
   var RESULTS = CT0.callResults;
   function isTM() { return window.CADOT_ROLE === 'tm'; }
-  var VIEWS_T = { ads: '광고 성과', today: '오늘', customers: '고객', report: '보고서', tmlog: '작업 로그', calendar: '캘린더', call: '통화', sms: '문자', manual: '매뉴얼', settings: '설정' };
+  var VIEWS_T = { ads: '광고 성과', rev: '매출', today: '오늘', customers: '고객', report: '보고서', tmlog: '작업 로그', calendar: '캘린더', call: '통화', sms: '문자', manual: '매뉴얼', settings: '설정' };
   var ICON = {
+    rev: '<svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg>',
     ads: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>',
     today: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="m15 16 2 2 4-4"/></svg>',
     customers: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3.2 3-5 5.5-5s4.8 1.8 5.5 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.4c1.6.6 2.7 2.2 3 4.6"/></svg>',
@@ -4333,7 +4337,7 @@ window.CadotAdv = (function(){
     var kind = REP_KIND[k.res] || 'conn';
     if (kind === 'na') return { call: '부재', cons: '부재' };
     if (kind === 'void') return { call: '기타', cons: '기타' };
-    if (k.res === '예약확정') return k.note === '예약 변경' ? null : { call: '연결', cons: '확정', conv: 'O' };
+    if (k.res === '예약확정') return k.note === '예약 변경' ? null : { call: '연결', cons: L.dayOf(k.at) < TM_START ? '긍정' : '확정', conv: 'O' };
     if (k.res === '1:1상담') return { call: '연결', cons: '확정', conv: 'O' };
     if (k.res === '예약보류' || k.res === '콜백요청') return { call: '연결', cons: '긍정', conv: '' };
     if (k.res === '관심없음') return { call: '연결', cons: '부정', conv: 'X', why: '진행의사없음' };
@@ -4595,6 +4599,52 @@ window.CadotAdv = (function(){
     return h;
   }
   VIEW.ads = { mount: function () { window.CadotAdv.mount($('#view')); }, update: function () { window.CadotAdv.update(); } };
+  function revRange() {
+    var t = today(), p = S.revPer || 'm';
+    if (p === 'pm') { var l = L.addDays(t.slice(0, 8) + '01', -1); return { s: l.slice(0, 8) + '01', e: l, p: p }; }
+    if (p === 'all') return { s: '2026-11-01', e: t, p: p };
+    return { s: t.slice(0, 8) + '01', e: t, p: p };
+  }
+  function revFound(q) {
+    q = String(q || '').trim().toLowerCase().replace(/-/g, '');
+    if (!q) return '';
+    var hits = list().filter(function (x) { return ((x.c.name || '') + (x.c.phone || '')).toLowerCase().replace(/-/g, '').indexOf(q) >= 0; }).slice(0, 8);
+    return hits.length ? hits.map(function (x) { return '<button type="button" class="btn sm" data-act="pay-open" data-id="' + esc(x.c.id) + '">' + esc(x.c.name || '(이름 없음)') + ' <span class="muted small">' + esc(String(x.c.phone || '').slice(-4)) + (x.c.amt ? ' · ' + won(x.c.amt) : '') + '</span></button>'; }).join('')
+      : '<span class="muted small">찾는 고객이 없습니다 — 먼저 고객으로 등록해 주세요</span>';
+  }
+  VIEW.rev = {
+    mount: function () {
+      var R = revRange();
+      $('#view').innerHTML = '<div class="toolbar rev-tool"><div class="seg" role="group" aria-label="기간">' + [['m', '이번 달'], ['pm', '지난 달'], ['all', '전체']].map(function (k) { return '<button type="button" data-act="rev-per" data-v="' + k[0] + '" aria-pressed="' + (R.p === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' +
+        (writable() ? '<label class="field rev-q"><span>매출 입력 — 고객 이름 · 번호로 찾기</span><input class="inp" id="rev-q" placeholder="예: 홍길동, 1234" value="' + esc(S.revQ || '') + '"></label>' : '') + '</div>' +
+        '<div id="rev-found" class="rev-found">' + revFound(S.revQ) + '</div><div id="rev-body"></div>';
+      this.update();
+    },
+    update: function () {
+      var box = $('#rev-body'); if (!box) { this.mount(); return; }
+      var R = revRange(), sp = window.CadotAdv && window.CadotAdv.spend ? window.CadotAdv.spend(R.s, R.e) : { v: 0, ready: false };
+      var rows = list().filter(function (x) { return x.c.pDate && x.c.pDate >= R.s && x.c.pDate <= R.e; }).sort(function (a, b) { return a.c.pDate < b.c.pDate ? 1 : -1; });
+      var tot = 0, nAmt = 0; rows.forEach(function (x) { var a = +x.c.amt || 0; tot += a; if (a) nAmt++; });
+      var roas = sp.v ? Math.round(tot / sp.v * 100) : 0;
+      var kpi = function (l, v, s, cls) { return '<div class="rev-k' + (cls ? ' ' + cls : '') + '"><span>' + l + '</span><b class="num">' + v + '</b><small>' + s + '</small></div>'; };
+      var head = '<div class="rev-kpis">' +
+        kpi('매출', tot ? Number(tot).toLocaleString('ko-KR') + '<em>원</em>' : '0<em>원</em>', '결제 ' + rows.length + '건' + (rows.length > nAmt ? ' · 금액 빈 칸 ' + (rows.length - nAmt) + '건' : '')) +
+        kpi('광고비', sp.ready ? Number(Math.round(sp.v)).toLocaleString('ko-KR') + '<em>원</em>' : '…', '메타 광고 · ' + md(R.s) + '–' + md(R.e)) +
+        kpi('ROAS', sp.v ? roas.toLocaleString('ko-KR') + '<em>%</em>' : '—', sp.v ? '광고비 1원당 매출 ' + (tot / sp.v).toFixed(1) + '원' : '광고비가 없는 기간', roas >= 100 ? 'ok' : sp.v ? 'bad' : '') + '</div>';
+      var tb = rows.map(function (x) {
+        var c = x.c;
+        return '<tr><td class="num">' + esc(md(c.pDate)) + '</td><td><button type="button" class="linkbtn" data-act="search-go" data-id="' + esc(c.id) + '"><b>' + esc(c.name || '(이름 없음)') + '</b></button></td>' +
+          '<td class="num muted">' + esc(String(c.phone || '').slice(-4)) + '</td><td>' + esc(c.model || '') + '</td><td class="muted small">' + esc(c.src || '') + '</td>' +
+          '<td class="r num"><b>' + (c.amt ? won(c.amt) : '<span class="muted">금액 없음</span>') + '</b></td>' +
+          '<td class="r">' + (writable() ? '<button type="button" class="btn sm" data-act="pay-open" data-id="' + esc(c.id) + '">수정</button>' : '') + '</td></tr>';
+      }).join('');
+      box.innerHTML = head + '<div class="panel rev-w">' + (rows.length ? '<table class="rev-t"><thead><tr><th>결제일</th><th>고객</th><th>뒷번호</th><th>과정</th><th>유입</th><th class="r">금액</th><th></th></tr></thead><tbody>' + tb +
+        '<tr class="tot"><td colspan="5">합계</td><td class="r num"><b>' + won(tot) + '</b></td><td></td></tr></tbody></table>' : '<div class="empty-state small">이 기간에 들어온 매출이 없습니다' + (writable() ? ' — 위에서 고객을 찾아 결제 금액을 넣어 주세요' : '') + '</div>') + '</div>' +
+        '<p class="hint">ROAS = 매출 ÷ 메타 광고비. 결제일 기준으로 셉니다. 입력한 금액은 고객 카드의 「결제 확인」에도 같이 남습니다.</p>';
+    }
+  };
+  document.addEventListener('input', function (ev) { if (ev.target.id === 'rev-q' && S.view === 'rev') { S.revQ = ev.target.value; $('#rev-found').innerHTML = revFound(ev.target.value); } });
+  window.addEventListener('cadotad', function () { if (S.view === 'rev' && $('#rev-body')) VIEW.rev.update(); });
   VIEW.report = {
     mount: function () {
       var R = repRange(), t = today();
@@ -5361,6 +5411,7 @@ window.CadotAdv = (function(){
   ACT['tmc-open'] = function () { S.tmcOpen = !S.tmcOpen; S.tmcM = ''; if (S.tmcOpen) S.fdayOpen = false; VIEW.customers.mount(); };
   ACT['tmc-mv'] = function (el) { var ym = S.tmcM || L.dayOf(now()).slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + (+el.dataset.n); var d = new Date(y, m, 1); S.tmcM = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); VIEW.customers.mount(); };
   window.addEventListener('cadotbk', function () { if (S.view === 'calendar' && $('#cal-body')) VIEW.calendar.update(); });
+  ACT['rev-per'] = function (el) { S.revPer = el.dataset.v; VIEW.rev.mount(); };
   ACT['f-reset'] = function () { S.f = { q: '', flag: 'all', grp: 'all', staff: 'all', imp: '' }; VIEW.customers.mount(); };
   ACT['f-imp-clear'] = function () { S.f.imp = ''; VIEW.customers.mount(); };
   MODAL.sem = function (m) {

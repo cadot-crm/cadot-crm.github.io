@@ -1015,6 +1015,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 <style>.rev-tool{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}.rev-q{flex:1;min-width:240px;max-width:420px}.rev-found{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;min-height:4px}.rev-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}.rev-k{background:#fff;border:1px solid #eaecf0;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}.rev-k span{font-size:13px;color:#667085}.rev-k b{font-size:26px;font-weight:700;color:#101828}.rev-k b em{font-style:normal;font-size:14px;font-weight:600;margin-left:2px;color:#475467}.rev-k small{font-size:12px;color:#8a94a6}.rev-k.ok b{color:#067647}.rev-k.bad b{color:#b42318}.rev-w{overflow-x:auto;padding:0}.rev-t{width:100%;min-width:560px;border-collapse:collapse;font-size:13.5px}.rev-t th{text-align:left;font-size:12px;color:#667085;font-weight:600;border-bottom:1px solid #eaecf0}.rev-t tbody tr+tr td{border-top:1px solid #f2f4f7}.rev-t td,.rev-t th{padding:10px 12px}.rev-t .r{text-align:right}.rev-t tr.tot td{border-top:2px solid #eaecf0;font-weight:700}@media (max-width:720px){.rev-kpis{grid-template-columns:1fr}}</style>
 <style>html[data-v=rev] .top-new{display:none}.rev-form{padding:16px 18px;margin-bottom:14px}.rev-form h2{font-size:15px;margin:0 0 10px}.rev-fr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.rev-fr .field{flex:none;width:150px;margin:0}.rev-fr .rev-n{flex:1;min-width:180px;width:auto}.rev-fr .rev-m{flex:1;min-width:160px;width:auto}.rev-add{height:40px;padding:0 18px}</style>
 <style>.bk1howr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.pill.zm{background:#eef4ff;color:#2d4fd6;border-color:#c7d7fe}</style>
+<style>.howc{display:inline-flex;align-items:center;margin-left:6px;padding:3px 9px;border-radius:999px;border:1px solid #d9dee7;background:#f6f7f9;color:#4b5563;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle}.howc.z{background:#eef4ff;color:#2d4fd6;border-color:#c7d7fe}.howc:hover{filter:brightness(.96)}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -2740,7 +2741,7 @@ window.CadotAdv = (function(){
             '<td class="nm2"><b>' + esc(c.name || '(이름 없음)') + '</b></td>' +
             '<td class="ph num">' + phoneDisp(c.phone) + '</td>' +
             '<td>' + adCell(c) + '</td>' +
-            '<td class="tgc2">' + (tmChip(c) || '<span class="mm none">—</span>') + '</td>' +
+            '<td class="tgc2">' + ((tmChip(c) + howChip(c)) || '<span class="mm none">—</span>') + '</td>' +
             '<td class="mmc">' + memoCell(c) + '</td></tr>';
         }).join('') + '</tbody>';
       }).join('');
@@ -2748,7 +2749,7 @@ window.CadotAdv = (function(){
         return '<div class="cgrp">' + dayHead(g) + g.xs.map(function (x) {
           var c = x.c;
           return '<button type="button" class="ccard2' + (x.d.flag === '지연' ? ' is-late' : '') + '" data-act="open" data-id="' + esc(c.id) + '"><div class="r1"><span class="num tt">' + esc(c.inAt ? L.timeOf(c.inAt) : '') + '</span><b>' + esc(c.name || '(이름 없음)') + '</b><span class="num ph">' + phoneDisp(c.phone) + '</span></div>' +
-            '<div class="r2">' + statePill(x) + tmChip(c) + '</div>' + (c.memo ? '<div class="r3">' + esc(c.memo) + '</div>' : '') + '</button>';
+            '<div class="r2">' + statePill(x) + tmChip(c) + howChip(c) + '</div>' + (c.memo ? '<div class="r3">' + esc(c.memo) + '</div>' : '') + '</button>';
         }).join('') + '</div>';
       }).join('');
       $('#cust-list').innerHTML = '<div class="tablewrap lst2"><table class="list2"><thead><tr><th>시각</th><th>상태</th><th>고객</th><th>연락처</th><th>유입 · 광고</th><th>TM 결과</th><th>메모</th></tr></thead>' + body + '</table></div><div class="cards2">' + cards + '</div>';
@@ -4476,6 +4477,9 @@ window.CadotAdv = (function(){
     if (t.call === '기타') return '기타';
     return '연결 · ' + (t.cons || '—') + (t.conv ? ' · ' + t.conv : '') + (t.conv === 'X' && t.why ? ' · ' + t.why : '');
   }
+  function mtgBooked(c) { var t = tmTags(c).slice(-1)[0]; return !!((c.bk1 && c.bk1.date) || (c.rsv && c.rsv.date) || (t && t.cons === '확정')); }
+  function mtgZoom(c) { return !!((c.bk1 && c.bk1.zoom) || c.zoomMtg); }
+  function howChip(c) { if (!mtgBooked(c)) return ''; var z = mtgZoom(c); return '<span role="button" tabindex="0" class="howc' + (z ? ' z' : '') + '" data-act="how-tgl" data-id="' + esc(c.id) + '" title="누르면 ' + (z ? '대면' : '줌') + '으로 바꿈">' + (z ? '줌' : '대면') + '</span>'; }
   function tmChip(c) {
     var t = tmTags(c).slice(-1)[0]; if (!t) return '';
     var k = t.conv === 'O' ? 'o' : t.conv === 'X' ? 'x' : t.call === '부재' ? 'na' : '';
@@ -5459,6 +5463,8 @@ window.CadotAdv = (function(){
   ACT['rev-del'] = function (el) { window.__revDel(el.dataset.id); };
   ACT['rev-new'] = function () { var e = $('#rev-a'); if (e) e.focus(); };
   ACT['bk1-how'] = function (el) { var m = S.modal; if (!m || m.type !== 'bk1') return; bk1Keep(m); m.zoom = el.dataset.v === 'z'; renderModal(); };
+  ACT['how-tgl'] = function (el, ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); var id = el.dataset.id, c0 = C()[id]; if (!c0) return; var z = !mtgZoom(c0);
+    edit(id, function (c) { if (c.bk1 && c.bk1.date) { if (z) c.bk1.zoom = 1; else delete c.bk1.zoom; } if (z) c.zoomMtg = 1; else delete c.zoomMtg; logPush(c, '예약', '상담 방식 → ' + (z ? '줌 미팅' : '대면')); }, '상담 방식 「' + (z ? '줌' : '대면') + '」으로 바꿈', true); };
   ACT['f-reset'] = function () { S.f = { q: '', flag: 'all', grp: 'all', staff: 'all', imp: '' }; VIEW.customers.mount(); };
   ACT['f-imp-clear'] = function () { S.f.imp = ''; VIEW.customers.mount(); };
   MODAL.sem = function (m) {

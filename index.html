@@ -1443,7 +1443,7 @@ window.CadotAdv = (function(){
       if(!inR(x.d))return;
       ['spend','imp','clk','clkAll','lead'].forEach(function(k){o.meta[k]+=+x[k]||0});
       var b=o.meta.byA[x.a]=o.meta.byA[x.a]||{spend:0,imp:0,clk:0,lead:0};['spend','imp','clk','lead'].forEach(function(k){b[k]+=+x[k]||0});
-      o.meta.byD[x.d]=(o.meta.byD[x.d]||0)+(+x.lead||0);
+      o.meta.byD[x.d]=(o.meta.byD[x.d]||0)+(+x.lead||0);o.meta.spD=o.meta.spD||{};o.meta.spD[x.d]=(o.meta.spD[x.d]||0)+(+x.spend||0);
     });
     custs().forEach(function(c){
       var d=day(c.inAt); if(!d||!inR(d))return;
@@ -1532,9 +1532,9 @@ window.CadotAdv = (function(){
 
     // ④ 추이
     h+='<section><div class="card tc"><div class="tc-h"><div><div class="t">일별 신청 추이</div><div class="d">CRM 접수(무효 제외) · 메타 집계 신청</div></div><div class="leg" id="adv-leg"></div></div><div class="chartbox" id="adv-chartbox"><svg id="adv-trend"></svg><div class="hov" id="adv-hov"></div></div></div></section></div>';
-    var dates=[],crm=[],ml=[];
-    for(var d=r.s;d<=r.e;d=addD(d,1)){dates.push(new Date(d+'T00:00:00'));crm.push(o.crm.byD[d]||0);ml.push(o.meta.byD[d]||0)}
-    window.CADOT_DAILY={dates:dates,series:[{key:'crm',name:'CRM 신청',color:'#0955f9',unit:'건',area:true,data:crm},{key:'ml',name:'메타 집계 신청',color:'#12b886',unit:'건',data:ml}]};
+    var dates=[],crm=[],ml=[],spd=[];
+    for(var d=r.s;d<=r.e;d=addD(d,1)){dates.push(new Date(d+'T00:00:00'));crm.push(o.crm.byD[d]||0);ml.push(o.meta.byD[d]||0);spd.push((o.meta.spD&&o.meta.spD[d])||0)}
+    window.CADOT_DAILY={dates:dates,spend:spd,series:[{key:'crm',name:'CRM 신청',color:'#0955f9',unit:'건',area:true,data:crm},{key:'ml',name:'메타 집계 신청',color:'#12b886',unit:'건',data:ml}]};
 
     // 팝업
     function rowsOf(m){return Object.keys(m).map(function(k){return [esc(k),m[k]]}).filter(function(x){return x[1]>0}).sort(function(a,b){return b[1]-a[1]})}
@@ -1565,7 +1565,11 @@ window.CadotAdv = (function(){
     el.innerHTML=D.series.map(function(s){
       var sum=s.data.reduce(function(a,b){return a+b},0), n=s.data.length||1;
       return '<div class="lgi"><div class="nm"><i style="background:'+s.color+'"></i>'+s.name+'</div><div class="vv"><b class="num">'+sum.toLocaleString()+'</b><small>건</small></div><div class="cg fl num">하루 평균 '+(sum/n).toFixed(1)+'건</div></div>';
-    }).join('');
+    }).join('')+(function(){
+      /* 신청당 비용(CPA) = 메타 광고비 ÷ 신청 (2026-12-07) */
+      var sp=(D.spend||[]).reduce(function(a,b){return a+b},0),c=D.series[0].data.reduce(function(a,b){return a+b},0),m=D.series[1].data.reduce(function(a,b){return a+b},0);
+      return '<div class="lgi"><div class="nm"><i style="background:#f79009"></i>신청당 비용</div><div class="vv"><b class="num">'+(c?n0(sp/c):'—')+'</b><small>원</small></div><div class="cg fl num">메타 집계 기준 '+(m?n0(sp/m)+'원':'—')+'</div></div>';
+    })();
   }
   function curve(p){
     var d='M'+p[0][0]+','+p[0][1];
@@ -1602,7 +1606,7 @@ window.CadotAdv = (function(){
       var r=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round((ev.clientX-r.left-pl)/(W-pl-pr)*(n-1)))),xx=x(i);
       hx.style.display='';hl.setAttribute('x1',xx);hl.setAttribute('x2',xx);
       D.series.forEach(function(s,k){hd[k].setAttribute('cx',xx);hd[k].setAttribute('cy',y(s.data[i]))});
-      hov.innerHTML='<div class="dt">'+md(D.dates[i])+' ('+DAYS[D.dates[i].getDay()]+')</div>'+D.series.map(function(s){return '<div class="rw"><span><i style="background:'+s.color+'"></i>'+s.name+'</span><b class="num">'+s.data[i]+s.unit+'</b></div>'}).join('');
+      hov.innerHTML='<div class="dt">'+md(D.dates[i])+' ('+DAYS[D.dates[i].getDay()]+')</div>'+D.series.map(function(s){return '<div class="rw"><span><i style="background:'+s.color+'"></i>'+s.name+'</span><b class="num">'+s.data[i]+s.unit+'</b></div>'}).join('')+(function(){var sp=(D.spend||[])[i]||0,c=D.series[0].data[i]||0;return '<div class="rw"><span><i style="background:#f79009"></i>신청당 비용</span><b class="num">'+(c?n0(sp/c)+'원':sp?'신청 없음':'—')+'</b></div><div class="rw"><span><i style="background:#98a2b3"></i>광고비</span><b class="num">'+n0(sp)+'원</b></div>'})();
       var left=xx+16; if(left+hov.offsetWidth>W)left=xx-16-hov.offsetWidth;
       hov.style.transform='translate('+left+'px,'+Math.max(0,y(D.series[0].data[i])-30)+'px)';hov.style.opacity=1;
     });

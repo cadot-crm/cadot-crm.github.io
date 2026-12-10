@@ -1016,6 +1016,7 @@ html:not(.role-ready) .app,html:not(.role-ready) .tabbar{visibility:hidden}
 <style>html[data-v=rev] .top-new{display:none}.rev-form{padding:16px 18px;margin-bottom:14px}.rev-form h2{font-size:15px;margin:0 0 10px}.rev-fr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.rev-fr .field{flex:none;width:150px;margin:0}.rev-fr .rev-n{flex:1;min-width:180px;width:auto}.rev-fr .rev-m{flex:1;min-width:160px;width:auto}.rev-add{height:40px;padding:0 18px}</style>
 <style>.bk1howr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.pill.zm{background:#eef4ff;color:#2d4fd6;border-color:#c7d7fe}</style>
 <style>.howc{display:inline-flex;align-items:center;margin-left:6px;padding:3px 9px;border-radius:999px;border:1px solid #d9dee7;background:#f6f7f9;color:#4b5563;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle}.howc.z{background:#eef4ff;color:#2d4fd6;border-color:#c7d7fe}.howc:hover{filter:brightness(.96)}</style>
+<style>.xck{margin:0 0 16px;padding:14px 16px;border:1px solid #e3e7ee;border-radius:14px;background:#fff}.xck-hd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.xck-hd>b{font-size:15px}.xck-act{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.xck-n{color:#c2410c}.xck-w{overflow-x:auto;margin-top:10px}.xck-t{width:100%;border-collapse:collapse;font-size:13px}.xck-t th{font-weight:600;color:#6b7280;text-align:left;padding:6px 8px;border-bottom:1px solid #e5e7eb;white-space:nowrap}.xck-t td{padding:8px;border-bottom:1px solid #f1f3f6;vertical-align:top}.xck-t tr.bad td{background:#fff8f1}.xck-is{display:inline-block;padding:2px 8px;border-radius:999px;background:#ffedd5;color:#9a3412;font-weight:700;font-size:12px;white-space:nowrap}.xck-ok{color:#15803d;font-size:12px;font-weight:600}.xck-empty{margin:10px 0 0}@media print{.xck{display:none}}</style>
 <style id="cadot-adv">
 /* ---------- 광고 성과 (그리팅 가이드, .adv 범위) ---------- */
 .adv{--base:#fff; --gray600:#2E2E2E;
@@ -1428,9 +1429,14 @@ window.CadotAdv = (function(){
       var rows=csvRows(t),h=-1,m={};
       rows.forEach(function(r,i){if(h<0&&r.indexOf('연락처')>=0)h=i});
       if(h<0)throw 0;
-      var H=rows[h],fi=function(re){for(var j=0;j<H.length;j++)if(re.test(H[j]))return j;return -1},ip=H.indexOf('연락처'),ist=fi(/상태/),iat=fi(/접수/),iv=fi(/방문/),inm=fi(/이름|성함/),list=[];
-      rows.slice(h+1).forEach(function(r){var mm=String(r[ip]||'').match(/(\d{4})\D*$/),l4=mm?mm[1]:'';if(!l4||l4==='3791'||/취소/.test(r[ist]||''))return;m[l4]={at:r[iat]||'',visit:r[iv]||'',st:r[ist]||''};list.push({l4:l4,nm:r[inm]||'',visit:r[iv]||'',st:r[ist]||''})});
-      BK.map=m;BK.list=list;BK.err='';BK.at=Date.now();BK.loading=false;try{window.dispatchEvent(new Event('cadotbk'))}catch(_){}update();
+      var H=rows[h],fi=function(re){for(var j=0;j<H.length;j++)if(re.test(H[j]))return j;return -1},ip=H.indexOf('연락처'),ist=fi(/상태/),iat=fi(/접수/),iv=fi(/방문/),inm=fi(/이름|성함/),isrc=fi(/유입/),ires=fi(/결과/),list=[],all=[];
+      rows.slice(h+1).forEach(function(r){var mm=String(r[ip]||'').match(/(\d{4})\D*$/),l4=mm?mm[1]:'';if(!l4||l4==='3791')return;
+        // 시트 대조용(2026-12-10): 취소 포함 전체 줄 — 시트는 최신 접수가 위
+        var at=String(r[iat]||'').trim().replace(/^(\d{4}-\d{2}-\d{2}) (\d):/,'$1 0$2:'),vd=(String(r[iv]||'').match(/^\d{4}-\d{2}-\d{2}/)||[''])[0];
+        all.push({l4:l4,nm:r[inm]||'',at:at,visit:r[iv]||'',vd:vd,st:r[ist]||'',src:isrc>=0?r[isrc]||'':'',res:ires>=0?r[ires]||'':''});
+        if(/취소/.test(r[ist]||''))return;if(!m[l4])m[l4]={at:r[iat]||'',visit:r[iv]||'',st:r[ist]||''};list.push({l4:l4,nm:r[inm]||'',visit:r[iv]||'',st:r[ist]||''})});
+      all.sort(function(a,b){return a.at<b.at?1:a.at>b.at?-1:0});
+      BK.map=m;BK.list=list;BK.rows=all;BK.err='';BK.at=Date.now();BK.loading=false;try{window.dispatchEvent(new Event('cadotbk'))}catch(_){}update();
     }).catch(function(e){BK.loading=false;BK.err=String(e&&e.stack||e);BK.at=Date.now()-5e5});
   }
   window.CadotBK={get:function(){return BK},load:bkLoad};
@@ -4690,6 +4696,51 @@ window.CadotAdv = (function(){
   document.addEventListener('input', function (ev) { if (/^rev-[danm]$/.test(ev.target.id || '')) revKeep(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && /^rev-[danm]$/.test(ev.target.id || '') && !ev.isComposing) { ev.preventDefault(); window.__revAdd(); } });
   window.addEventListener('cadotad', function () { if (S.view === 'rev' && $('#rev-body')) VIEW.rev.update(); });
+  var XCK_DAYS = 14;
+  function xckList() {
+    var B = window.CadotBK && window.CadotBK.get(); if (!B || !B.rows) return null;
+    var from = L.addDays(today(), -(XCK_DAYS - 1)), seen = {}, cs = Object.keys(C()).map(function (k) { return C()[k]; }), out = [];
+    B.rows.forEach(function (r) {
+      if (seen[r.l4]) return; seen[r.l4] = 1;
+      if (String(r.at).slice(0, 10) < from) return;
+      var hits = cs.filter(function (c) { var p = String(c.phone || '').replace(/[^0-9]/g, ''); return p.length >= 8 && p.slice(-4) === r.l4; });
+      var c = hits.length > 1 ? (hits.filter(function (x) { return String(x.name || '').charAt(0) === String(r.nm).charAt(0); })[0] || hits[0]) : hits[0];
+      var ok = /확정/.test(r.st), cx = /취소|거절|정리/.test(r.st), tg = c ? tmTags(c).slice(-1)[0] : null, tok = !!(tg && tg.cons === '확정'), is = '';
+      if (ok) {
+        if (!c) is = /TM|광고/.test(r.src) ? 'nocrm' : '';
+        else if (!tok) is = 'notag';
+        else if (c.bk1 && c.bk1.date && r.vd && c.bk1.date !== r.vd) is = 'date';
+      } else if (cx && tok) is = 'cancel';
+      out.push({ r: r, c: c, tg: tg, is: is });
+    });
+    return out;
+  }
+  var XCK_T = { notag: ['TM 태그 미반영', '시트는 확정인데 CRM TM 태그가 확정이 아님 — TM 성과에 안 잡힘'], nocrm: ['CRM에 없음', '시트에만 있는 고객'], date: ['예약일 다름', 'CRM 1:1 예약일과 시트 방문일이 다름'], cancel: ['시트는 취소', '시트 최신 상태는 취소·거절인데 CRM은 확정'] };
+  function xckAt(r) { var m = String(r.at).match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/); return m ? m[1] + 'T' + m[2] : now(); }
+  function xckRender() {
+    var el = $('#xck'); if (!el) return;
+    var B = window.CadotBK && window.CadotBK.get(), xs = xckList();
+    if (!xs) { if (window.CadotBK) window.CadotBK.load(); el.innerHTML = '<div class="xck-hd"><b>예약 시트 대조</b><span class="muted small">' + (B && B.err ? '시트를 못 읽었습니다' : '시트 불러오는 중') + '</span></div>'; return; }
+    var bad = xs.filter(function (x) { return x.is; }), fixN = bad.filter(function (x) { return x.is === 'notag'; }).length, show = S.xckAll ? xs : bad;
+    var rows = show.map(function (x) {
+      var r = x.r, c = x.c, k = XCK_T[x.is];
+      var btn = x.is === 'notag' && writable() ? '<button type="button" class="btn sm primary" data-act="xck-fix" data-id="' + esc(c.id) + '" data-at="' + esc(xckAt(r)) + '">확정 반영</button>' : c ? '<button type="button" class="btn sm" data-act="open" data-id="' + esc(c.id) + '">카드</button>' : '';
+      return '<tr class="' + (x.is ? 'bad' : '') + '"><td class="num">' + esc(md(String(r.at).slice(0, 10))) + ' ' + esc(String(r.at).slice(11, 16)) + '</td>' +
+        '<td><b>' + esc(c ? (c.name || '(이름 없음)') : r.nm) + '</b><span class="muted small"> ' + esc(r.l4) + '</span></td>' +
+        '<td>' + esc(r.visit) + '</td>' +
+        '<td><b>' + esc(r.st) + '</b>' + (r.res ? ' · ' + esc(r.res) : '') + '<div class="muted small">' + esc(String(r.src).slice(0, 24)) + '</div></td>' +
+        '<td>' + (x.tg ? esc(tmTagText(x.tg)) : '<span class="muted">' + (c ? '태그 없음' : '—') + '</span>') + '</td>' +
+        '<td>' + (k ? '<span class="xck-is" title="' + esc(k[1]) + '">' + esc(k[0]) + '</span>' : '<span class="xck-ok">맞음</span>') + '</td><td>' + btn + '</td></tr>';
+    }).join('');
+    el.innerHTML = '<div class="xck-hd"><b>예약 시트 대조</b><span class="muted small">최근 ' + XCK_DAYS + '일 시트 접수 ' + xs.length + '명 · 맞음 ' + (xs.length - bad.length) + ' · <b class="' + (bad.length ? 'xck-n' : '') + '">확인 필요 ' + bad.length + '</b> · 시트 ' + (B.at ? esc(new Date(B.at).toTimeString().slice(0, 5)) : '') + ' 기준</span>' +
+      '<span class="xck-act">' + (fixN > 1 && writable() ? '<button type="button" class="btn sm primary" data-act="xck-fixall">미반영 ' + fixN + '건 모두 확정 반영</button>' : '') +
+      '<button type="button" class="btn sm" data-act="xck-all">' + (S.xckAll ? '확인 필요만' : '전체 보기') + '</button><button type="button" class="btn sm" data-act="xck-reload">시트 새로고침</button></span></div>' +
+      (show.length ? '<div class="xck-w"><table class="xck-t"><thead><tr><th>시트 접수</th><th>고객</th><th>방문 예약</th><th>시트 상태</th><th>CRM TM 태그</th><th>대조</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="muted small xck-empty">시트와 CRM이 모두 맞습니다.</p>');
+  }
+  function xckFix(id, at, quiet) {
+    var t = { at: at, by: opName() + ' (시트 대조)', call: '연결', na: 0, cons: '확정', conv: 'O', why: '' };
+    edit(id, function (c) { (c.tmr = c.tmr || []).push(t); logPush(c, 'TM', 'TM 태그 · ' + tmTagText(t) + ' — 예약 시트 대조로 반영'); }, quiet ? '' : 'TM 태그 「' + tmTagText(t) + '」 반영', true);
+  }
   VIEW.report = {
     mount: function () {
       var R = repRange(), t = today();
@@ -4697,12 +4748,13 @@ window.CadotAdv = (function(){
         '<label class="field"><span>끝</span><input class="inp" type="date" id="rp-b" value="' + esc(R.b) + '" max="' + t + '"></label>' +
         '<div class="seg" role="group">' + [['m0', '이번 달'], ['d7', '최근 7일'], ['d30', '최근 30일'], ['all', '전체']].map(function (x) { return '<button type="button" data-act="rp-pre" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
         '<button type="button" class="btn primary" data-act="rp-print">인쇄 · PDF 저장</button></div>' +
-        '<article class="rp" id="rp"></article>';
+        '<section class="xck" id="xck"></section><article class="rp" id="rp"></article>';
       this.update();
     },
     update: function () {
       var el = $('#rp'); if (!el) { this.mount(); return; }
       if (S.mode === 'loading') { el.innerHTML = '<div class="empty-state"><b>불러오는 중</b></div>'; return; }
+      xckRender();
       var R = repRange(), t = today();
       el.innerHTML = '<header class="rp-hd"><div><b>케닷 CRM</b><span>TM REPORT</span></div><em>가치차림 창업 세미나</em></header>' +
         '<div class="rp-meta"><span>보고일 <b>' + md(t) + '</b></span><span>대상 기간 <b>' + esc(R.a) + ' ~ ' + esc(R.b) + '</b></span></div>' +
@@ -5465,6 +5517,14 @@ window.CadotAdv = (function(){
   ACT['bk1-how'] = function (el) { var m = S.modal; if (!m || m.type !== 'bk1') return; bk1Keep(m); m.zoom = el.dataset.v === 'z'; renderModal(); };
   ACT['how-tgl'] = function (el, ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); var id = el.dataset.id, c0 = C()[id]; if (!c0) return; var z = !mtgZoom(c0);
     edit(id, function (c) { if (c.bk1 && c.bk1.date) { if (z) c.bk1.zoom = 1; else delete c.bk1.zoom; } if (z) c.zoomMtg = 1; else delete c.zoomMtg; logPush(c, '예약', '상담 방식 → ' + (z ? '줌 미팅' : '대면')); }, '상담 방식 「' + (z ? '줌' : '대면') + '」으로 바꿈', true); };
+  ACT['xck-fix'] = function (el) { if (!writable()) return; xckFix(el.dataset.id, el.dataset.at); setTimeout(xckRender, 300); };
+  ACT['xck-fixall'] = function () {
+    if (!writable()) return; var xs = (xckList() || []).filter(function (x) { return x.is === 'notag'; }); if (!xs.length) return;
+    openModal({ type: 'confirm', title: '시트 대조 일괄 반영', body: '시트에 확정인데 TM 태그가 없는 <b>' + xs.length + '명</b>에게 「연결 · 확정 · O」 태그를 시트 접수일시로 넣습니다.', yes: '반영', onYes: function () { xs.forEach(function (x) { xckFix(x.c.id, xckAt(x.r), true); }); toast(xs.length + '명 확정 반영'); setTimeout(xckRender, 300); } });
+  };
+  ACT['xck-all'] = function () { S.xckAll = !S.xckAll; xckRender(); };
+  ACT['xck-reload'] = function () { var B = window.CadotBK && window.CadotBK.get(); if (B) B.at = 0; if (window.CadotBK) window.CadotBK.load(); toast('시트 다시 읽는 중'); };
+  window.addEventListener('cadotbk', function () { if (S.view === 'report') xckRender(); });
   ACT['f-reset'] = function () { S.f = { q: '', flag: 'all', grp: 'all', staff: 'all', imp: '' }; VIEW.customers.mount(); };
   ACT['f-imp-clear'] = function () { S.f.imp = ''; VIEW.customers.mount(); };
   MODAL.sem = function (m) {

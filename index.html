@@ -5968,6 +5968,72 @@ window.CadotAdv = (function(){
 })();
 
 </script>
+<!-- 방문 체크 알림(2026-12-17): 예약 시간이 지났는데 참석 결과가 빈 고객 — 체크할 때까지 오른쪽 위에 계속 표시 -->
+<style>
+#vchk{position:fixed;top:76px;right:16px;z-index:40;width:310px;max-height:calc(100vh - 96px);overflow:auto;background:#fff;border:2px solid #E0483E;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:13px;color:#1f2329}
+#vchk .vh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#FDECEA;border-bottom:1px solid #F5C2BD;border-radius:10px 10px 0 0;position:sticky;top:0}
+#vchk .vh b{font-size:14px;font-weight:800;color:#B3261E}
+#vchk .vh .n{background:#E0483E;color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:0 8px;line-height:20px}
+#vchk .vh button{margin-left:auto;border:0;background:none;color:#8a5a55;font-size:12px;cursor:pointer;padding:2px 4px}
+#vchk .vs{padding:6px 12px 2px;font-size:11.5px;color:#6b7280}
+#vchk .vr{padding:8px 12px;border-bottom:1px solid #eef0f3}
+#vchk .vr:last-child{border-bottom:0}
+#vchk .vn{display:flex;align-items:baseline;gap:6px;cursor:pointer;background:none;border:0;padding:0;text-align:left;width:100%;font:inherit;color:inherit}
+#vchk .vn b{font-weight:800}
+#vchk .vn span{color:#6b7280;font-size:12px}
+#vchk .vn em{font-style:normal;margin-left:auto;font-size:12px;font-weight:700;color:#B3261E;white-space:nowrap}
+#vchk .vb{display:flex;gap:6px;margin-top:6px}
+#vchk .vb button{flex:1;border-radius:8px;padding:6px 0;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #d5d9df;background:#fff;color:#374151}
+#vchk .vb button.ok{background:#0E7A3C;border-color:#0E7A3C;color:#fff}
+#vchk.min{width:auto}#vchk.min .vs,#vchk.min .vr{display:none}#vchk.min .vh{border-bottom:0;border-radius:10px}
+@media (max-width:760px){#vchk{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);right:8px;left:8px;width:auto;max-height:45vh}}
+</style>
+<div id="vchk" hidden></div>
+<script>
+(function () {
+  var box = document.getElementById('vchk'), sig = '', MIN = false;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dt(d, t) { if (!d) return ''; var m = String(t || '').match(/(\d{1,2}):(\d{2})/); return d + 'T' + (m ? pad(+m[1]) + ':' + m[2] : '23:59'); }
+  function nowS() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function back(s, min) { var d = new Date(s.replace('T', ' ').replace(/-/g, '/')); d = new Date(d.getTime() - min * 6e4); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function due() {
+    var A = window.UNDApp, S = A && A.S; if (!S) return [];
+    var m = S.demo || S.customers || {}, bk = window.CadotBK && window.CadotBK.get(), map = (bk && bk.map) || {};
+    var cut = back(nowS(), 30), old = back(nowS(), 60 * 24 * 60), out = [];
+    Object.keys(m).forEach(function (k) {
+      var c = m[k]; if (!c || c.visit || c.close) return;
+      var ph = String(c.phone || '').replace(/\D/g, ''), l4 = ph.slice(-4); if (l4 === '3791') return;
+      var cand = [];
+      if (c.bk1 && c.bk1.date) cand.push(dt(c.bk1.date, c.bk1.time));
+      if (c.rsv && c.rsv.date && !c.rsv.walkIn) cand.push(dt(c.rsv.date, c.rsv.time));
+      var r = ph.length >= 8 && map[l4]; if (r && r.visit) { var v = String(r.visit).match(/^(\d{4}-\d{2}-\d{2})\D*(\d{1,2}:\d{2})?/); if (v) cand.push(dt(v[1], v[2])); }
+      if (!cand.length) return;
+      cand.sort(); var at = cand[cand.length - 1];
+      if (at <= cut && at >= old) out.push({ id: c.id, name: c.name || '이름 없음', l4: l4, at: at });
+    });
+    return out.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+  }
+  function lab(at) { var p = at.split('T'), d = p[0].split('-'), w = '일월화수목금토'[new Date(+d[0], +d[1] - 1, +d[2]).getDay()]; return (+d[1]) + '/' + (+d[2]) + '(' + w + ') ' + (p[1] === '23:59' ? '' : p[1]); }
+  function draw() {
+    var L = due(), s = MIN + '|' + L.map(function (x) { return x.id + x.at; }).join(',');
+    if (s === sig) return; sig = s;
+    if (!L.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false; box.className = MIN ? 'min' : '';
+    box.innerHTML = '<div class="vh"><b>방문 체크 필요</b><span class="n">' + L.length + '명</span><button type="button" id="vchk-min">' + (MIN ? '펼치기' : '접기') + '</button></div>' +
+      '<div class="vs">예약 시간이 지났는데 참석 결과가 비어 있습니다. 체크하면 목록에서 사라집니다.</div>' +
+      L.map(function (x) {
+        var id = esc(x.id);
+        return '<div class="vr"><button type="button" class="vn" data-act="open" data-id="' + id + '"><b>' + esc(x.name) + '</b><span>' + (x.l4 ? '…' + esc(x.l4) : '') + '</span><em>' + esc(lab(x.at)) + '</em></button>' +
+          '<div class="vb"><button type="button" class="ok" data-act="visit-set" data-id="' + id + '" data-v="참석">참석</button><button type="button" data-act="visit-set" data-id="' + id + '" data-v="노쇼">불참</button><button type="button" data-act="visit-set" data-id="' + id + '" data-v="취소">취소</button></div></div>';
+      }).join('');
+  }
+  box.addEventListener('click', function (e) { if (e.target.id === 'vchk-min') { MIN = !MIN; sig = ''; draw(); } });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#vchk [data-act]')) setTimeout(draw, 300); });
+  window.addEventListener('cadotbk', function () { sig = ''; draw(); });
+  setInterval(draw, 3000); setTimeout(function () { try { window.CadotBK && window.CadotBK.load(); } catch (_) {} draw(); }, 1500);
+})();
+</script>
 <script>if (!window.UND_SB) document.documentElement.classList.add('role-ready');</script>
 </body>
 </html>

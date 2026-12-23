@@ -2017,7 +2017,11 @@ body:has(.op-a) #vchk{display:none!important}
 @media print{.op-a *,.op-a *::before,.op-a *::after{animation:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}html:has(.op-tl),body:has(.op-tl){page:opsland}html:has(.op-a),body:has(.op-a),body:has(.op-a) :has(.op-a){background:#fff!important;min-height:0!important;height:auto!important;padding-bottom:0!important;margin-bottom:0!important}.rp.op-a{border:0;box-shadow:none;padding:0 6px}.op-a h3{break-after:avoid}.op-gr{break-inside:avoid}.op-tls{overflow:visible}.op-tl{min-width:0}.op-w span{display:block;margin:0}.op-v{font-size:17px}.op-gc,.op-cl{break-inside:avoid}}
 .op-tw{overflow-x:auto;margin:10px 0}
 .op-t{width:100%;border-collapse:collapse;font-size:13px}.op-t th,.op-t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
-.op-t th:first-child{text-align:left;font-weight:600}.op-t thead th{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--sunk);white-space:nowrap}
+.op-t th:first-child{text-align:left;font-weight:600}
+.op-t.tx{font-size:14px;line-height:1.6}.op-t.tx th,.op-t.tx td{text-align:left;vertical-align:top;padding:13px 14px;word-break:keep-all}
+.op-t.tx tbody th{width:25%;color:var(--ink)}.op-t.tx td:last-child{width:20%;color:var(--ink-2)}
+@media(max-width:900px){.op-t.tx thead{display:none}.op-t.tx,.op-t.tx tbody,.op-t.tx tr,.op-t.tx tbody th,.op-t.tx td,.op-t.tx td:last-child{display:block;width:auto}.op-t.tx tr{padding:14px 0;border-bottom:1px solid var(--line)}.op-t.tx tbody th,.op-t.tx td{border:0;padding:0}.op-t.tx tbody th{font-size:15px}.op-t.tx td{margin-top:6px}.op-t.tx td:last-child{font-size:13px}}
+.op-t thead th{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--sunk);white-space:nowrap}
 @media (max-width:900px){
   .op-r{grid-template-columns:minmax(0,1fr);gap:3px;padding:12px 14px}
   .op-tt small{white-space:normal}
@@ -5258,7 +5262,7 @@ body:has(.op-a) #vchk{display:none!important}
     var flush = function () {
       if (tl.length) { out(opsTl(tl, ed, num)); tl = []; }
       if (ul) { out('</ul>'); ul = false; }
-      if (tb.length) { out('<div class="op-tw"><table class="op-t"><thead><tr>' + tb[0].map(function (c) { return '<th>' + inl(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + tb.slice(1).map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + inl(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'); tb = []; }
+      if (tb.length) { out('<div class="op-tw"><table class="op-t' + (tb.slice(1).some(function (r) { return r.slice(1).some(function (c) { return c.length > 24; }); }) ? ' tx' : '') + '"><thead><tr>' + tb[0].map(function (c) { return '<th>' + inl(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + tb.slice(1).map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + inl(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'); tb = []; }
     };
     var endG = function () {
       flush(); g = null; if (!gs) return;

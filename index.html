@@ -1958,32 +1958,60 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
 .op-c button:not(:disabled):hover{background:var(--sunk)}
 .op-c i{flex:none;position:relative;width:17px;height:17px;margin-top:3px;border:1.5px solid #b8c4d6;border-radius:5px;background:#fff}
 .op-c.on i{border-color:var(--accent);background:var(--accent)}.op-c.on i::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.op-tls{overflow-x:auto;margin:14px 0 8px -4px;padding:3px 4px 6px}
-.op-tl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
-.op-tls .op-tl{min-width:calc(var(--n)*164px)}
-.op-w{position:relative;padding:26px 14px 14px 0}
-.op-w::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:#c9d3e2}
-.op-w>i{position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);box-sizing:border-box}
-.op-w.nx::after{content:"";position:absolute;right:4px;top:3px;width:8px;height:8px;border:solid #c9d3e2;border-width:2px 2px 0 0;transform:rotate(45deg)}
-.op-w.nx::before{background:repeating-linear-gradient(90deg,#c9d3e2 0 6px,transparent 6px 11px)}
-.op-w.nx>i{background:#fff}
-.op-w b{font-size:14px;font-weight:700}.op-w span{margin-left:7px;font-size:12px;color:var(--mute);white-space:nowrap}
-.op-w strong{display:block;margin-top:3px;font-size:13px;font-weight:500;color:var(--ink-2)}
-.op-ln{grid-column:1/-1;border-top:1px solid var(--line);padding:12px 0 6px}
-.op-ln span{position:sticky;left:0;display:inline-block;font-size:12px;color:var(--mute)}.op-ln b{margin-right:8px;font-size:14px;color:var(--ink)}
-.op-ln b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:2px;background:var(--lc)}
-.op-ln.mt,.op-cl.mt{--lc:#0a5cff}.op-ln.nv,.op-cl.nv{--lc:#03a94d}
-.op-cl{padding:0 0 18px;min-width:0}
-.op-cl>*{margin-right:14px}
-.op-v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-.op-g{position:relative;height:48px;margin:6px 0 8px!important}.op-g svg{margin-left:5px}
-.op-g svg{display:block;width:100%;height:48px;overflow:visible}.op-g polyline{fill:none;stroke:var(--lc);stroke-width:2;vector-effect:non-scaling-stroke}
-.op-g i{position:absolute;left:0;width:9px;height:9px;margin:-4.5px 0 0 0;border-radius:50%;background:var(--lc);box-shadow:0 0 0 2px #fff}
-.op-cl small{display:block;font-size:12px;color:var(--ink-2)}
-.op-a .op-cl p{margin:5px 14px 0 0;font-size:13px;line-height:1.55;word-break:keep-all}
-.op-cl em{display:block;margin-top:9px;font-style:normal;font-size:12.5px;line-height:1.5;color:var(--ink-2);word-break:keep-all}.op-cl em b{margin-right:6px;color:var(--lc);font-weight:700}
+.op-tls{overflow-x:auto;margin:12px -4px 10px;padding:4px 4px 8px}
+.op-tl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));min-width:calc(var(--n)*172px)}
+.op-w{position:relative;padding:30px 14px 18px 0}
+.op-w::before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;background:#1b2740;transform-origin:0 50%}
+.op-w>i{position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;background:#1b2740;border:4px solid #fff;box-shadow:0 0 0 2px #1b2740;box-sizing:border-box}
+.op-w.nx::after{content:"";position:absolute;right:4px;top:4px;width:9px;height:9px;border:solid var(--accent);border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.op-w.nx::before{background:repeating-linear-gradient(90deg,var(--accent) 0 7px,transparent 7px 13px)}
+.op-w.nx>i{background:#fff;box-shadow:0 0 0 2.5px var(--accent)}
+.op-w b{font-size:16px;font-weight:700}.op-w span{margin-left:8px;font-size:12px;color:var(--mute);white-space:nowrap}
+.op-w strong{display:block;margin-top:4px;font-size:13.5px;font-weight:600;color:var(--ink-2)}.op-w.nx b,.op-w.nx strong{color:var(--accent)}
+.op-ln{grid-column:1/-1;padding:14px 0 12px;border-top:1px solid var(--line)}
+.op-ln span{position:sticky;left:0;display:inline-flex;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.op-ln b{margin-right:10px;padding:4px 11px;border-radius:6px;background:var(--lc);color:#fff;font-size:13px;font-weight:700}
+.op-ln.mt,.op-cl.mt{--lc:#0a5cff;--ls:#e9f0ff;--lt:#0747d6}.op-ln.nv,.op-cl.nv{--lc:#02913f;--ls:#e5f6ec;--lt:#02753a}
+.op-cl{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:0 0 22px}
+.op-cl>*{margin-right:16px}
+.op-v{display:flex;align-items:center;gap:7px;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.op-cl.best .op-v{color:var(--lt)}.op-bs{padding:3px 7px;border-radius:5px;background:var(--lc);color:#fff;font-size:11px;font-weight:700;letter-spacing:0}
+.op-dl{margin-top:3px;font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}.op-dl.up{color:#0b7a4b}.op-dl.dn{color:#cf3b2e}
+.op-g{position:relative;align-self:stretch;height:56px;margin:8px 0 12px!important}
+.op-g svg{display:block;width:100%;height:56px;margin-left:5px;overflow:visible}.op-g polyline{fill:none;stroke:var(--lc);stroke-width:2.5;vector-effect:non-scaling-stroke}.op-g polygon{fill:var(--ls)}
+.op-g i{position:absolute;left:0;z-index:1;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;border:3px solid var(--lc);box-sizing:border-box}.best .op-g i{background:var(--lc);width:13px;height:13px;margin:-6.5px 0 0 -1px}
+.op-cl small{font-size:12px;font-weight:600;color:var(--ink-2)}
+.op-a .op-cl p{margin:6px 16px 0 0;font-size:13.5px;line-height:1.65;word-break:keep-all}
+.op-cl em{align-self:stretch;box-sizing:border-box;min-height:66px;margin-top:auto;padding:9px 11px;border-radius:8px;background:var(--ls);font-style:normal;font-size:12.5px;line-height:1.5;word-break:keep-all}.op-cl p+em{margin-top:auto}.op-cl p{padding-bottom:12px}
+.op-cl em b{display:block;margin-bottom:1px;color:var(--lt);font-size:11.5px;font-weight:700}
+.op-cl.nx{margin-bottom:22px;padding:14px 0 12px 14px;border:1.5px dashed var(--lc);border-radius:10px;background:#fff}
+.op-nx{font-size:12.5px;font-weight:700;color:var(--lt)}
+.op-a mark{background:none;color:inherit}
+.op-a .hc{color:var(--lt,var(--brand-ink));font-weight:700}.op-a .hr{color:#cf3b2e;font-weight:700}
+.op-a .hu{font-weight:700;background:linear-gradient(#ffe27a,#ffe27a) 0 92%/100% 38% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.op-a .op-b>p:first-child{margin:0 0 6px;font-size:17px;font-weight:600;line-height:1.55;word-break:keep-all}
+.op-a .op-b>h3{font-size:17px;margin:32px 0 12px}
+.op-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:12px}
+.op-gc{padding:14px 12px 10px;border:1px solid var(--line);border-radius:10px}
+.op-gc h4{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;font-size:14px;font-weight:700}.op-gc h4 span{padding:2px 8px;border-radius:5px;background:var(--sunk);font-size:11.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.op-gc.ok h4 span{background:var(--accent);color:#fff}.op-gc li.op-c button{word-break:keep-all}
+body:has(.op-a) #vchk{display:none!important}
+/* 글을 열 때 한 번만: 선이 왼쪽에서 오른쪽으로 이어지고 칸이 차례로 나타남 */
+@keyframes opX{from{transform:scaleX(0)}}@keyframes opPop{0%{transform:scale(0)}70%{transform:scale(1.25)}}@keyframes opUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes opCut{from{clip-path:inset(-6px 100% -6px 0)}to{clip-path:inset(-6px -6px -6px 0)}}@keyframes opHl{from{background-size:0 38%}}
+.go .op-w{--d:calc(var(--i)*170ms + 120ms)}.go .op-cl{--d:calc(var(--i)*170ms + var(--k)*380ms + 320ms)}
+.go .op-w::before{animation:opX 170ms linear var(--d) both}.go .op-w>i,.go .op-g i{animation:opPop 340ms cubic-bezier(.23,1,.32,1) var(--d) both}
+.go .op-w b,.go .op-w span,.go .op-w strong,.go .op-w::after{animation:opFd 260ms ease-out var(--d) both}@keyframes opFd{from{opacity:0}}
+.go .op-ln{animation:opFd 300ms ease-out calc(var(--k)*380ms + 200ms) both}
+.go .op-g svg{animation:opCut 170ms linear var(--d) both}
+.go .op-v,.go .op-dl,.go .op-cl small,.go .op-a .op-cl p,.go .op-cl p,.go .op-cl em,.go .op-cl.nx{animation:opUp 420ms cubic-bezier(.23,1,.32,1) var(--d) both}
+.go .op-cl.nx p,.go .op-nx{animation:none}
+.go .hu{animation:opHl 520ms cubic-bezier(.23,1,.32,1) 1500ms both}
+.go .op-gc{animation:opUp 420ms cubic-bezier(.23,1,.32,1) calc(var(--i)*70ms + 500ms) both}
+@media (hover:hover){.op-gc{transition:border-color 160ms ease-out}.op-gc:hover{border-color:var(--accent-line)}}
+@media (prefers-reduced-motion:reduce){.op-a.go,.op-a.go *,.op-a.go *::before,.op-a.go *::after{animation:none!important}}
 @page opsland{size:A4 landscape;margin:10mm}
-@media print{.op-a:has(.op-tl){page:opsland}.op-tls{overflow:visible}.op-tls .op-tl{min-width:0;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.op-w span{display:block;margin:0}.op-tl{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{.op-a *,.op-a *::before,.op-a *::after{animation:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}html:has(.op-tl),body:has(.op-tl){page:opsland}html:has(.op-a),body:has(.op-a),body:has(.op-a) :has(.op-a){background:#fff!important;min-height:0!important;height:auto!important;padding-bottom:0!important;margin-bottom:0!important}.rp.op-a{border:0;box-shadow:none;padding:0 6px}.op-a h3{break-after:avoid}.op-gr{break-inside:avoid}.op-tls{overflow:visible}.op-tl{min-width:0}.op-w span{display:block;margin:0}.op-v{font-size:17px}.op-gc,.op-cl{break-inside:avoid}}
 .op-tw{overflow-x:auto;margin:10px 0}
 .op-t{width:100%;border-collapse:collapse;font-size:13px}.op-t th,.op-t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .op-t th:first-child{text-align:left;font-weight:600}.op-t thead th{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--sunk);white-space:nowrap}
@@ -5182,6 +5210,10 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     if (!S.demo && S.mode === 'shared') dbWrite('reports/' + id, body);
     if (S.view === 'ops') VIEW.ops.update();
   }
+  /** 글자 꾸미기: **굵게** / ==색 강조== / __형광 밑줄__ / !!빨간 강조!! */
+  function opsInl(x) {
+    return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/==(.+?)==/g, '<mark class="hc">$1</mark>').replace(/__(.+?)__/g, '<mark class="hu">$1</mark>').replace(/!!(.+?)!!/g, '<mark class="hr">$1</mark>');
+  }
   /** 주별 타임라인(좌→우). 「@ 이름 | 기간 | 제목」= 칸, 「+ 줄이름 | 값 | 보조 | 인사이트 | 조치」= 그 칸의 줄 */
   function opsTl(ls) {
     var W = [], L = [], cut = function (l) { return l.slice(1).split('|').map(function (x) { return x.trim(); }); };
@@ -5192,41 +5224,52 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     });
     if (!W.length) return '';
     var val = function (c) { var n = c && c[1] ? parseFloat(c[1].replace(/[^0-9.]/g, '')) : NaN; return isNaN(n) ? null : n; };
+    var nx = function (w) { return /^다음/.test(w.h[0]); };
     return '<div class="op-tls" tabindex="0" role="region" aria-label="주별 타임라인"><div class="op-tl" style="--n:' + W.length + '">' +
-      W.map(function (w) { return '<div class="op-w' + (/^다음/.test(w.h[0]) ? ' nx' : '') + '"><i></i><b>' + esc(w.h[0]) + '</b><span>' + esc(w.h[1] || '') + '</span><strong>' + esc(w.h[2] || '') + '</strong></div>'; }).join('') +
-      L.map(function (n) {
+      W.map(function (w, i) { return '<div class="op-w' + (nx(w) ? ' nx' : '') + '" style="--i:' + i + '"><i></i><b>' + esc(w.h[0]) + '</b><span>' + esc(w.h[1] || '') + '</span><strong>' + esc(w.h[2] || '') + '</strong></div>'; }).join('') +
+      L.map(function (n, k) {
         var v = W.map(function (w) { return val(w.c[n]); }), ok = v.filter(function (x) { return x !== null; }), lo = Math.min.apply(0, ok), hi = Math.max.apply(0, ok);
-        var y = v.map(function (x) { return x === null ? null : hi === lo ? 24 : 40 - (x - lo) / (hi - lo) * 32; }), t = n.split(' — ');
-        return '<div class="op-ln ' + (/^네이버/.test(n) ? 'nv' : 'mt') + '"><span><b>' + esc(t[0]) + '</b>' + esc(t.slice(1).join(' — ')) + '</span></div>' +
+        var y = v.map(function (x) { return x === null ? null : hi === lo ? 28 : 48 - (x - lo) / (hi - lo) * 38; }), t = n.split(' — '), low = /낮을수록/.test(n), best = low ? lo : hi, cls = /^네이버/.test(n) ? 'nv' : 'mt';
+        return '<div class="op-ln ' + cls + '" style="--k:' + k + '"><span><b>' + esc(t[0]) + '</b>' + esc(t.slice(1).join(' — ')) + '</span></div>' +
           W.map(function (w, i) {
-            var c = w.c[n] || [], b = i < W.length - 1 ? y[i + 1] : null;
-            return '<div class="op-cl ' + (/^네이버/.test(n) ? 'nv' : 'mt') + (/^다음/.test(w.h[0]) ? ' nx' : '') + '">' +
-              (y[i] === null ? '' : '<div class="op-v">' + esc(c[1]) + '</div><div class="op-g"><svg viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,' + y[i] + (b === null ? '' : ' 100,' + b) + '"/></svg><i style="top:' + y[i] + 'px"></i></div>') +
-              (c[2] ? '<small>' + esc(c[2]) + '</small>' : '') + (c[3] ? '<p>' + esc(c[3]) + '</p>' : '') + (c[4] ? '<em><b>조치</b>' + esc(c[4]) + '</em>' : '') + '</div>';
+            var c = w.c[n] || [], b = i < W.length - 1 ? y[i + 1] : null, d = i && v[i] !== null && v[i - 1] ? Math.round((v[i] / v[i - 1] - 1) * 100) : null;
+            return '<div class="op-cl ' + cls + (nx(w) ? ' nx' : '') + (v[i] !== null && v[i] === best ? ' best' : '') + '" style="--i:' + i + ';--k:' + k + '">' +
+              (y[i] === null ? '<div class="op-nx">다음 할 일</div>' : '<div class="op-v">' + esc(c[1]) + (v[i] === best ? '<span class="op-bs">' + (low ? '최저' : '최고') + '</span>' : '') + '</div>' +
+                '<div class="op-dl' + (d ? ((d < 0) === low ? ' up' : ' dn') : '') + '">' + (d === null ? '시작' : d ? '지난주보다 ' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%' : '지난주와 비슷') + '</div>' +
+                '<div class="op-g"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">' + (b === null ? '' : '<polygon points="0,56 0,' + y[i] + ' 100,' + b + ' 100,56"/><polyline points="0,' + y[i] + ' 100,' + b + '"/>') + '</svg><i style="top:' + y[i] + 'px"></i></div>') +
+              (c[2] ? '<small>' + opsInl(c[2]) + '</small>' : '') + (c[3] ? '<p>' + opsInl(c[3]) + '</p>' : '') + (c[4] ? '<em><b>조치</b>' + opsInl(c[4]) + '</em>' : '') + '</div>';
           }).join('');
       }).join('') + '</div></div>';
   }
-  /** 직접 쓴 글: ## 소제목 / - 목록 / | 표 | / **굵게** 만 지원 */
+  /** 직접 쓴 글: ## 소제목 / 한 줄 전체 **묶음 이름** / - 목록 / - [ ] 체크 / | 표 | / @ + 타임라인 */
   function opsText(s, ed) {
-    var h = '', ul = false, tb = [], ck = 0, tl = [];
-    var inl = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+    var h = '', ul = false, tb = [], ck = 0, tl = [], gs = null, g = null, inl = opsInl;
+    var out = function (x) { if (g) g.h += x; else h += x; };
     var flush = function () {
-      if (tl.length) { h += opsTl(tl); tl = []; }
-      if (ul) { h += '</ul>'; ul = false; }
-      if (tb.length) { h += '<div class="op-tw"><table class="op-t"><thead><tr>' + tb[0].map(function (c) { return '<th>' + inl(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + tb.slice(1).map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + inl(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; tb = []; }
+      if (tl.length) { out(opsTl(tl)); tl = []; }
+      if (ul) { out('</ul>'); ul = false; }
+      if (tb.length) { out('<div class="op-tw"><table class="op-t"><thead><tr>' + tb[0].map(function (c) { return '<th>' + inl(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + tb.slice(1).map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + inl(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'); tb = []; }
+    };
+    var endG = function () {
+      flush(); g = null; if (!gs) return;
+      h += '<div class="op-gr">' + gs.map(function (x, i) { return '<section class="op-gc' + (x.n && x.d === x.n ? ' ok' : '') + '" style="--i:' + i + '"><h4>' + inl(x.t) + (x.n ? '<span>' + x.d + ' / ' + x.n + '</span>' : '') + '</h4>' + x.h + '</section>'; }).join('') + '</div>'; gs = null;
     };
     String(s || '').split(/\r?\n/).forEach(function (l) {
       l = l.trim();
       if (/^[@+] .*\|/.test(l)) { if (!tl.length) flush(); tl.push(l); return; }
       if (tl.length) flush();
       if (/^\|.*\|$/.test(l)) { if (ul) flush(); if (!/^[|\s:-]+$/.test(l)) tb.push(l.slice(1, -1).split('|').map(function (c) { return c.trim(); })); return; }
-      if (/^- /.test(l)) { if (tb.length) flush(); if (!ul) { h += '<ul>'; ul = true; }
+      if (/^- /.test(l)) { if (tb.length) flush(); if (!ul) { out('<ul>'); ul = true; }
         var k = /^- \[([ x])\] (.*)$/.exec(l), on = k && k[1] === 'x';   // - [x] 끝난 일 / - [ ] 할 일
-        h += k ? '<li class="op-c' + (on ? ' on' : '') + '"><button type="button" role="checkbox" aria-checked="' + on + '"' + (ed ? ' data-act="op-ck" data-i="' + ck++ + '"' : ' disabled') + '><i></i><span>' + inl(k[2]) + '</span></button></li>' : '<li>' + inl(l.slice(2)) + '</li>'; return; }
+        if (k && g) { g.n++; if (on) g.d++; }
+        out(k ? '<li class="op-c' + (on ? ' on' : '') + '"><button type="button" role="checkbox" aria-checked="' + on + '"' + (ed ? ' data-act="op-ck" data-i="' + ck++ + '"' : ' disabled') + '><i></i><span>' + inl(k[2]) + '</span></button></li>' : '<li>' + inl(l.slice(2)) + '</li>'); return; }
       flush(); if (!l) return;
-      h += /^## /.test(l) ? '<h3>' + inl(l.slice(3)) + '</h3>' : '<p>' + inl(l) + '</p>';
+      var m = /^\*\*([^*]+)\*\*$/.exec(l);
+      if (m) { if (!gs) gs = []; g = { t: m[1], h: '', n: 0, d: 0 }; gs.push(g); return; }
+      if (/^## /.test(l)) { endG(); h += '<h3>' + inl(l.slice(3)) + '</h3>'; return; }
+      out('<p>' + inl(l) + '</p>');
     });
-    flush(); return h;
+    endG(); return h;
   }
   function opsPosts() {
     return Object.keys(OPS.m).map(function (id) { return OPS.m[id]; }).filter(function (r) { return r.date; })
@@ -5242,21 +5285,21 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       if (p) {
         el.innerHTML = '<div class="toolbar rp-tool op-bar"><button type="button" class="btn" data-act="op-back">‹ 목록</button><span style="flex:1"></span>' +
           (ed ? '<button type="button" class="btn" data-act="op-edit" data-id="' + esc(p.id) + '">수정</button>' : '') + '<button type="button" class="btn primary" data-act="rp-print">인쇄 · PDF 저장</button></div>' +
-          '<article class="rp op-a"><header class="op-h"><h2>' + esc(p.title || '(제목 없음)') + '</h2><span class="muted small">' + esc(md(p.date)) + (p.by ? ' · ' + esc(p.by) : '') + '</span></header><div class="op-b">' + opsText(p.body, ed) + '</div></article>';
+          '<article class="rp op-a' + (OPS.go ? ' go' : '') + '"><header class="op-h"><h2>' + esc(p.title || '(제목 없음)') + '</h2><span class="muted small">' + esc(md(p.date)) + (p.by ? ' · ' + esc(p.by) : '') + '</span></header><div class="op-b">' + opsText(p.body, ed) + '</div></article>'; OPS.go = false;
         return;
       }
       OPS.open = '';
       el.innerHTML = (ed ? '<div class="toolbar op-bar"><span style="flex:1"></span><button type="button" class="btn primary" data-act="op-new">+ 글쓰기</button></div>' : '') +
         '<div class="panel op-l">' + (all.length ? all.map(function (x) {
           var l1 = String(x.body || '').split(/\r?\n/).filter(function (l) { return l.trim() && !/^(##|\||@ |\+ )/.test(l.trim()); })[0] || '';
-          return '<button type="button" class="op-r" data-act="op-open" data-id="' + esc(x.id) + '"><span class="op-d num">' + esc(x.date.slice(2).replace(/-/g, '.')) + '</span><span class="op-tt"><b>' + esc(x.title || '(제목 없음)') + '</b><small>' + esc(l1.replace(/^- /, '').replace(/\*\*/g, '')) + '</small></span></button>';
+          return '<button type="button" class="op-r" data-act="op-open" data-id="' + esc(x.id) + '"><span class="op-d num">' + esc(x.date.slice(2).replace(/-/g, '.')) + '</span><span class="op-tt"><b>' + esc(x.title || '(제목 없음)') + '</b><small>' + esc(l1.replace(/^- /, '').replace(/\*\*|==|__|!!/g, '')) + '</small></span></button>';
         }).join('') : '<div class="empty-state small">글이 없습니다</div>') + '</div>';
     }
   };
-  function opsGo(id) { if (id) OPS.y = window.scrollY || 0; OPS.open = id; VIEW.ops.update(); window.scrollTo(0, id ? 0 : OPS.y || 0); }
+  function opsGo(id) { OPS.go = !!id; if (id) OPS.y = window.scrollY || 0; OPS.open = id; VIEW.ops.update(); window.scrollTo(0, id ? 0 : OPS.y || 0); }
   MODAL.opsw = function (m) {
     return mh(m.title) + '<div class="mb"><div class="grid2"><label class="field"><span>날짜</span><input class="inp" type="date" id="op-date" value="' + esc(m.date) + '"></label><label class="field"><span>제목</span><input class="inp" id="op-title" value="' + esc(m.t) + '"></label></div>' +
-      '<label class="field"><span>내용</span><textarea class="inp" id="op-body" rows="16">' + esc(m.body) + '</textarea></label><p class="hint">소제목은 「## 」, 목록은 「- 」, 체크 칸은 「- [ ] 」(끝난 일은 「- [x] 」)로 시작 · 굵게는 **글자** · 표는 | 칸 | 칸 |</p></div>' +
+      '<label class="field"><span>내용</span><textarea class="inp" id="op-body" rows="16">' + esc(m.body) + '</textarea></label><p class="hint">소제목은 「## 」, 목록은 「- 」, 체크 칸은 「- [ ] 」(끝난 일은 「- [x] 」)로 시작 · **굵게** · ==색 강조== · __밑줄__ · !!빨간 강조!! · 표는 | 칸 | 칸 |</p></div>' +
       '<footer>' + (m.has ? '<button class="btn danger" data-act="op-del" style="margin-right:auto">지우기</button>' : '') + '<button class="btn" data-act="modal-close">닫기</button><button class="btn primary" data-act="op-save">저장</button></footer>';
   };
   VIEW.report = {

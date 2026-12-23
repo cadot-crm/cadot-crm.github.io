@@ -1848,6 +1848,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
 .bkrsv.cx{border-left-color:#e5484d;background:#fdecee;color:#c0262f;opacity:1}
 
+.bkcx-ft{display:flex;justify-content:flex-end;margin-top:14px}
+.btn.danger{background:#fff;border-color:#f0b4b9;color:#c0262f}.btn.danger:hover{background:#fdecee;border-color:#e5484d}
+.bkcx-note{margin:0 0 6px;padding:10px 12px;border-radius:8px;background:#fff7e8;color:#7a5000;font-size:12.5px;line-height:1.55}
+.bkcx-d{margin-top:12px;padding-bottom:4px;font-size:12px;font-weight:700;color:var(--mute)}
+.bkcx-r{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px solid var(--line)}.bkcx-r>b{width:44px;flex:none}.bkcx-r>span{flex:1;min-width:0}
+.bkcx-r.off>b,.bkcx-r.off>span{color:#c0262f}.bkcx-r.off>b{text-decoration:line-through}.bkcx-by{display:block;font-size:11.5px}
+@media (max-width:760px){.bkcx-ft .btn{width:100%;height:44px}}
+
 /* --- 서랍·모달 --- */
 .scrim,.modal-wrap{background:rgba(14,26,51,.42)}
 .drawer{width:min(560px,100%);border-left:0}
@@ -3103,7 +3111,8 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       var monthSems = sems.filter(function (s) { return monthOf(s.date) === ym; });
       var total = monthSems.reduce(function (a, s) { return a + (bm[s.date + '|' + s.time] || []).length; }, 0);
       $('#cal-body').innerHTML = '<div class="mgrid">' + head + cells + '</div>' +
-        '<p class="hint" style="margin-top:10px"><span class="bkrsv" style="display:inline-block;width:auto">예약</span> = 가치차림 예약 사이트에 잡힌 1:1 방문 상담 · 누르면 고객 카드 &nbsp; <span class="bkrsv cx" style="display:inline-block;width:auto">취소</span> = 취소된 예약(다른 시간으로 옮긴 건 제외)<br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>';
+        '<p class="hint" style="margin-top:10px"><span class="bkrsv" style="display:inline-block;width:auto">예약</span> = 가치차림 예약 사이트에 잡힌 1:1 방문 상담 · 누르면 고객 카드 &nbsp; <span class="bkrsv cx" style="display:inline-block;width:auto">취소</span> = 취소된 예약(다른 시간으로 옮긴 건 제외)<br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>' +
+        (writable() ? '<div class="bkcx-ft"><button type="button" class="btn danger" data-act="bkcx-open">예약 취소 처리</button></div>' : '');
     }
   };
   // ---------------------------------------------------------------- 보기: 통화 도우미
@@ -5724,6 +5733,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     return B.list.filter(function (x) { return String(x.visit).slice(0, 10) === d; }).map(function (x) {
       var tm = (String(x.visit).match(/(\d{1,2}:\d{2})/) || ['', ''])[1];
       var hit = list().filter(function (y) { return String(y.c.phone || '').replace(/\D/g, '').slice(-4) === x.l4; })[0], nm = hit ? (hit.c.name || x.nm) : x.nm;
+      if (bkOff(hit && hit.c, x.l4, d, tm)) return bkCxChip(hit && hit.c, nm, x.visit, tm);
       var t = '방문 예약 ' + x.visit + ' · ' + nm + ' · ' + x.st + (hit ? ' — 누르면 고객 카드' : ' — CRM에 없는 번호');
       return hit ? '<button type="button" class="bkrsv" data-act="search-go" data-id="' + esc(hit.c.id) + '" title="' + esc(t) + '"><b>' + (hit.c.bk1 && hit.c.bk1.zoom && hit.c.bk1.date === d ? '줌' : '예약') + '</b> ' + esc(tm) + ' ' + esc(nm) + '</button>'
         : '<span class="bkrsv no" title="' + esc(t) + '"><b>예약</b> ' + esc(tm) + ' ' + esc(nm) + '</span>';
@@ -5734,14 +5744,68 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       var tm = (String(x.visit).match(/(\d{1,2}:\d{2})/) || ['', ''])[1];
       var hit = list().filter(function (y) { return String(y.c.phone || '').replace(/\D/g, '').slice(-4) === x.l4; })[0], b = hit && hit.c.bk1, nm = hit ? (hit.c.name || x.nm) : x.nm;
       if (b && b.date && !b.demo && (b.date !== d || (b.time && tm && b.time !== tm))) return '';
-      var t = '취소된 예약 ' + x.visit + ' · ' + nm + (hit ? ' — 누르면 고객 카드' : ' — CRM에 없는 번호'), h = '<b>취소</b> <s>' + esc(tm) + ' ' + esc(nm) + '</s>';
-      return hit ? '<button type="button" class="bkrsv cx" data-act="search-go" data-id="' + esc(hit.c.id) + '" title="' + esc(t) + '">' + h + '</button>' : '<span class="bkrsv no cx" title="' + esc(t) + '">' + h + '</span>';
+      return bkCxChip(hit && hit.c, nm, x.visit, tm);
     }).join('');
   }
+  function bkCxChip(c, nm, when, tm) {
+    var t = '취소된 예약 ' + when + ' · ' + nm + (c ? ' — 누르면 고객 카드' : ' — CRM에 없는 번호'), h = '<b>취소</b> <s>' + esc(tm) + ' ' + esc(nm) + '</s>';
+    return c ? '<button type="button" class="bkrsv cx" data-act="search-go" data-id="' + esc(c.id) + '" title="' + esc(t) + '">' + h + '</button>' : '<span class="bkrsv no cx" title="' + esc(t) + '">' + h + '</span>';
+  }
+  // CRM에서 누른 취소: 고객이 있으면 고객 카드(c.bkCx), 없으면 설정(settings.bkCx, 관리자만 저장 가능)
+  function bkOff(c, l4, d, tm) { return c ? (c.bkCx || {})[d + '|' + tm] : ((S.settings && S.settings.bkCx) || {})[l4 + '|' + d + '|' + tm]; }
+  function bkAll(from) {
+    var B = window.CadotBK && window.CadotBK.get(), out = [], seen = {};
+    ((B && B.list) || []).forEach(function (x) {
+      var d = String(x.visit).slice(0, 10), tm = (String(x.visit).match(/(\d{1,2}:\d{2})/) || ['', ''])[1]; if (d < from) return;
+      var hit = list().filter(function (y) { return String(y.c.phone || '').replace(/\D/g, '').slice(-4) === x.l4; })[0];
+      seen[x.l4 + '|' + d] = 1; out.push({ c: hit && hit.c, l4: x.l4, nm: hit ? (hit.c.name || x.nm) : x.nm, d: d, tm: tm });
+    });
+    list().forEach(function (x) {
+      var b = x.c.bk1, l4 = String(x.c.phone || '').replace(/\D/g, '').slice(-4);
+      if (b && b.sp && !b.demo && b.date >= from && !seen[l4 + '|' + b.date]) out.push({ c: x.c, l4: l4, nm: x.c.name || '', d: b.date, tm: b.time || '' });
+    });
+    return out.sort(function (a, b) { return a.d + a.tm < b.d + b.tm ? -1 : 1; });
+  }
+  MODAL.bkcx = function () {
+    var B = window.CadotBK && window.CadotBK.get(), xs = bkAll(L.addDays(today(), -7)), last = '';
+    var rows = xs.map(function (x) {
+      var off = bkOff(x.c, x.l4, x.d, x.tm), can = writable() && (x.c || !isTM()), h = x.d !== last ? '<div class="bkcx-d">' + esc(md(x.d)) + (x.d === today() ? ' 오늘' : '') + '</div>' : ''; last = x.d;
+      return h + '<div class="bkcx-r' + (off ? ' off' : '') + '"><b class="num">' + esc(x.tm) + '</b><span>' + esc(x.nm) + ' <small class="muted num">' + esc(x.l4) + '</small>' + (off ? '<small class="bkcx-by">' + esc(mdt(off.at)) + ' ' + esc(off.by || '') + ' 취소 처리</small>' : '') + '</span>' +
+        (can ? '<button type="button" class="btn sm' + (off ? '' : ' danger') + '" data-act="bkcx-set" data-id="' + esc(x.c ? x.c.id : '') + '" data-l4="' + esc(x.l4) + '" data-nm="' + esc(x.nm) + '" data-date="' + x.d + '" data-time="' + esc(x.tm) + '" data-v="' + (off ? '' : '1') + '">' + (off ? '되돌리기' : '취소 처리') + '</button>' : x.c ? '' : '<small class="muted">관리자만 가능</small>') + '</div>';
+    }).join('');
+    return mh('예약 취소 처리', '지난 7일부터 앞으로 잡힌 예약') + '<div class="mb">' +
+      '<p class="bkcx-note"><b>CRM 달력에만 취소로 표시됩니다.</b> 예약 사이트의 자리는 그대로 잡혀 있으니, 자리를 비우려면 카카오톡 「가치차림 파트너」 채널에도 알려야 합니다. 고객에게 문자는 나가지 않습니다.</p>' +
+      (rows || '<p class="muted">' + (B && B.list ? '취소할 예약이 없습니다' : '예약을 불러오는 중입니다 — 잠시 후 다시 열어 주세요') + '</p>') + '</div><footer><button class="btn" data-act="modal-close">닫기</button></footer>';
+  };
+  ACT['bkcx-open'] = function () { openModal({ type: 'bkcx' }); };
+  ACT['bkcx-set'] = function (el) {
+    var v = el.dataset, k = v.date + '|' + v.time, on = v.v === '1', when = md(v.date) + ' ' + v.time;
+    if (on && !confirm(v.nm + ' · ' + when + ' 예약을 취소 처리할까요?')) return;
+    var msg = v.nm + ' ' + when + (on ? ' 취소 처리했습니다' : ' 취소를 되돌렸습니다');
+    if (v.id) edit(v.id, function (c) {
+      var o = c.bkCx = Object.assign({}, c.bkCx);
+      if (on) {
+        // 다른 살아 있는 예약이 없을 때만 참석 결과도 취소로(방문 체크·안내 대상에서 빠짐)
+        var other = bkAll(today()).some(function (x) { return x.c && x.c.id === c.id && x.d + '|' + x.tm !== k && !bkOff(x.c, x.l4, x.d, x.tm); });
+        o[k] = { at: now(), by: opName() };
+        if (!c.visit && !other) { c.visit = '취소'; c.visitAt = now(); o[k].v = 1; }
+      } else { if (o[k] && o[k].v && c.visit === '취소') { c.visit = ''; c.visitAt = ''; } delete o[k]; }
+      logPush(c, '예약', '방문 예약 ' + when + (on ? ' 취소 처리' : ' 취소 되돌림') + ' (달력)');
+    }, msg, true);
+    else {
+      if (isTM()) return;
+      var o = S.settings.bkCx = Object.assign({}, S.settings.bkCx), key = v.l4 + '|' + k;
+      if (on) o[key] = { at: now(), by: opName() }; else delete o[key];
+      saveSettings(msg);
+    }
+    if (S.view === 'calendar' && $('#cal-body')) VIEW.calendar.update();
+    renderModal();
+  };
   function bkSpCell(d, B) {
     var inSheet = {}; ((B && B.list) || []).forEach(function (x) { if (String(x.visit).slice(0, 10) === d) inSheet[x.l4] = 1; });
     return list().filter(function (x) { var b = x.c.bk1; return b && b.sp && !b.demo && b.date === d && !inSheet[String(x.c.phone || '').replace(/[^0-9]/g, '').slice(-4)]; }).map(function (x) {
       var b = x.c.bk1;
+      if (bkOff(x.c, '', d, b.time || '')) return bkCxChip(x.c, x.c.name || '', b.date + ' ' + b.time, b.time || '');
       return '<button type="button" class="bkrsv sp" data-act="search-go" data-id="' + esc(x.c.id) + '" title="특별 시간 예약 ' + esc(b.date + ' ' + b.time) + ' · ' + esc(x.c.name || '') + ' — 누르면 고객 카드"><b>' + (b.zoom ? '줌' : '예약') + '</b> ' + esc(b.time) + ' ' + esc(x.c.name || '') + '</button>';
     }).join('');
   }

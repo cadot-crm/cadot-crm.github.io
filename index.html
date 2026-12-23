@@ -304,7 +304,7 @@ table.cal td.drop-no{outline:2px dashed var(--late);outline-offset:-3px}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
 
 /* ---------- 통화 도우미 ---------- */
-.callgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.callgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 .step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px 12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .step>:not(.k){grid-column:2;min-width:0}
 .step:last-of-type{border-bottom:0}
@@ -1997,16 +1997,31 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
 .op-gc{padding:14px 12px 10px;border:1px solid var(--line);border-radius:10px}
 .op-gc h4{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;font-size:14px;font-weight:700}.op-gc h4 span{padding:2px 8px;border-radius:5px;background:var(--sunk);font-size:11.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .op-gc.ok h4 span{background:var(--accent);color:#fff}.op-gc li.op-c button{word-break:keep-all}
-/* 실무 / 문제점 / 개선: 한 줄기(메타·TM·방문) 안에서 주차끼리 줄 높이를 맞춤 */
-.op-w::before{height:2px;top:9px;background:#c3cbd8}.op-w>i{border-width:4px;background:#111827;box-shadow:0 0 0 2px #111827}.op-w b{font-size:15.5px}
-.op-ln{padding:18px 0 14px}.op-ln b{display:inline-flex;align-items:center;gap:8px;margin-right:9px;padding:0;background:none;color:var(--ink);font-size:14.5px}.op-ln b::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--lc)}
-.op-cl.s3{grid-row:span 4}.op-cl.s3:not(.nx){display:grid;grid-template-rows:subgrid;row-gap:0;align-items:start;padding-bottom:26px}
-.op-cl.s3.nx{align-self:start}
-.op-tp{align-self:stretch}.op-tp small{display:block;margin-top:4px;font-weight:500;line-height:1.5;word-break:keep-all}.op-tp .op-g{margin:8px -16px 0 0!important}
-.op-cl.s3 .op-v{font-size:19px;color:var(--ink)}
-.op-s{padding-top:16px;word-break:keep-all}.op-s h5{margin:0 0 5px;font-size:13px;font-weight:700;color:var(--ink)}
-.op-a .op-cl .op-s p{margin:0;padding:0;font-size:13.5px;line-height:1.6;color:var(--ink-2)}.op-a .op-cl .op-s p.t,.op-a .op-cl .op-s.pb p,.op-a .op-cl .op-s.im p{color:var(--ink)}.op-a .op-cl .op-s p.t{font-weight:600}
-.op-s.im h5{color:#cf3b2e}
+/* 실무 / 문제점 / 개선: 참고 화면(UND 주별 타임라인)과 같은 모양. 상자·배경·형광펜 없이 글자와 선만 씀.
+   한 줄기(메타·TM·방문) 안에서는 주차끼리 줄 높이를 맞춤 */
+.op-a{--tx:#1d2433;--sb:#4a5568;--gr:#8591a3;--rd:#d92d20}
+.op-w{padding:32px 14px 16px 0}.op-w::before{height:2px;top:8px;background:#ccd3de}
+.op-w>i,.op-w.nx>i{left:0;top:0;width:18px;height:18px;border:2px solid #111827;background:radial-gradient(circle,#111827 0 4px,#fff 4.6px);box-shadow:none}
+.op-w.nx>i{background:#fff}.op-w.nx::before{background:repeating-linear-gradient(90deg,#b4bdcb 0 5px,transparent 5px 10px)}.op-w.nx::after{display:none}
+.op-w b,.op-w.nx b{font-size:14.5px;color:var(--tx)}.op-w span{margin-top:3px;font-size:12.5px;color:var(--gr)}.op-w strong,.op-w.nx strong{margin-top:5px;font-size:13px;font-weight:500;color:var(--sb)}
+.op-w u{margin-left:6px;padding:0;background:none;color:var(--gr);font-size:12.5px;font-weight:500;vertical-align:0}
+.op-ln{padding:14px 0 10px}.op-ln span{font-size:12px;color:var(--gr)}.op-ln b{display:inline-flex;align-items:center;gap:7px;margin-right:8px;padding:0;background:none;color:var(--tx);font-size:13.5px}.op-ln b::before{content:"";width:9px;height:9px;border-radius:2px;background:#0a5cff}
+.op-cl.s3{grid-row:span 4}.op-cl.s3:not(.nx){display:grid;grid-template-rows:subgrid;row-gap:0;align-items:start;padding-bottom:22px}
+.op-tp{align-self:stretch}.op-tp small{display:block;margin-top:3px;font-size:12.5px;font-weight:500;line-height:1.55;color:var(--gr);word-break:keep-all}
+.op-cl.s3 .op-v{font-size:17.5px;letter-spacing:0;color:var(--tx)}
+.op-tp .op-g{height:46px;margin:6px -16px 0 0!important}.op-tp .op-g svg{height:56px}.op-tp .op-g polyline{stroke:#0a5cff;stroke-width:2}
+.op-tp .op-g i,.best .op-tp .op-g i{width:12px;height:12px;margin:-6px 0 0 -1px;border:1.5px solid #fff;background:#0a5cff}
+.op-s{padding-top:14px;word-break:keep-all}.op-s.do{padding-top:12px}.op-s h5,.op-nx,.op-cl.nx em b{margin:0 0 3px;font-size:13px;font-weight:700;line-height:1.6;color:var(--tx)}
+.op-a .op-cl .op-s p{margin:0;padding:0;font-size:13px;font-weight:500;line-height:1.62;color:var(--tx)}.op-a .op-cl .op-s p.t{font-weight:700}
+.op-s.im h5{font-size:12.5px;color:var(--rd)}.op-a .hr{color:var(--rd)}
+.op-cl.s3.nx{align-self:start;margin:0;padding:0 0 22px;border:0;border-radius:0;background:none}
+.op-nx{margin-bottom:6px}.op-cl.nx .op-c button{color:var(--tx);font-weight:500}.op-cl.nx .op-c i{width:15px;height:15px;border-radius:3px}
+.op-cl.nx em{min-height:0;margin-top:6px;padding:0;border-radius:0;background:none;font-size:13px;font-weight:500;line-height:1.62;color:var(--tx)}
+.op-a .hc{color:inherit}.op-a .hu{background:none}
+.op-a .op-b>p:first-child{font-size:15px;color:var(--tx)}.op-a .op-b>h3{font-size:15px;color:var(--tx)}
+.op-gr{gap:0 20px}.op-gc{padding:12px 0 6px;border:0;border-top:1px solid var(--line);border-radius:0}.op-gc h4{margin:0 0 6px;font-size:13.5px;color:var(--tx)}.op-gc h4 span,.op-gc.ok h4 span{padding:0;background:none;color:var(--gr);font-weight:500}
+.op-gc .op-c button{padding:4px 0;font-size:13px;line-height:1.6;color:var(--tx)}.op-gc .op-c i{width:15px;height:15px;border-radius:3px}
+.op-a .op-t.tx th:first-child,.op-a .op-t.tx td:first-child{padding-left:0}.op-t.tx{font-size:13px}.op-a .op-t thead th{background:none;color:var(--gr);font-weight:500}.op-t.tx th,.op-t.tx td{padding:11px 16px 11px 0;color:var(--tx)}
 .go .op-s{animation:opUp 420ms cubic-bezier(.23,1,.32,1) var(--d) both}
 @media (max-width:900px){.op-tl{min-width:calc(var(--n)*178px)}}
 body:has(.op-a) #vchk{display:none!important}
@@ -5250,11 +5265,11 @@ body:has(.op-a) #vchk{display:none!important}
       }).join('');
     };
     var nf = W.filter(nx).length;
-    var s3 = function (c) {   // 실무 / 문제점 / 개선 — 주차끼리 줄을 맞추려고 빈 칸도 자리를 둠
-      return '<div class="op-s do">' + (c[3] ? '<h5>실무</h5>' + c[3].split(/\s*;\s*/).map(function (x, i) { return '<p' + (i ? '' : ' class="t"') + '>' + opsInl(x) + '</p>'; }).join('') : '') + '</div>' +
+    var s3 = function (c, g) {   // 실무(제목 없이 굵은 첫 줄) / 문제점 / 개선 — 주차끼리 줄을 맞추려고 빈 칸도 자리를 둠
+      return '<div class="op-s do">' + (c[3] ? (c[3] + (g && c[2] ? ' ; + ' + c[2] : '')).split(/\s*;\s*/).map(function (x, i) { return '<p' + (i ? '' : ' class="t"') + '>' + opsInl(x) + '</p>'; }).join('') : '') + '</div>' +
         '<div class="op-s pb">' + (c[4] ? '<h5>문제점</h5><p>' + opsInl(c[4]) + '</p>' : '') + '</div><div class="op-s im">' + (c[5] ? '<h5>↓ 개선</h5><p>' + opsInl(c[5]) + '</p>' : '') + '</div>';
     };
-    return '<div class="op-tls" tabindex="0" role="region" aria-label="주별 타임라인"><div class="op-tl" style="--n:' + W.length + ';grid-template-columns:repeat(' + (W.length - nf) + ',minmax(0,1fr))' + (nf ? ' repeat(' + nf + ',minmax(0,1.35fr))' : '') + '">' +
+    return '<div class="op-tls" tabindex="0" role="region" aria-label="주별 타임라인"><div class="op-tl" style="--n:' + W.length + ';grid-template-columns:repeat(' + (W.length - nf) + ',minmax(0,1fr))' + (nf ? ' repeat(' + nf + ',minmax(0,1fr))' : '') + '">' +
       W.map(function (w, i) { return '<div class="op-w' + (nx(w) ? ' nx' : '') + '" style="--i:' + i + '"><i></i><b>' + esc(w.h[0].replace(/^예정 /, '')) + (/^예정/.test(w.h[0]) ? '<u>예정</u>' : '') + '</b><span>' + esc(w.h[1] || '') + '</span><strong>' + esc(w.h[2] || '') + '</strong></div>'; }).join('') +
       L.map(function (n, k) {
         var v = W.map(function (w) { return nx(w) || !/^(메타|네이버)/.test(n) ? null : val(w.c[n]); }), ok = v.filter(function (x) { return x !== null; }), lo = Math.min.apply(0, ok), hi = Math.max.apply(0, ok);
@@ -5263,8 +5278,8 @@ body:has(.op-a) #vchk{display:none!important}
         return '<div class="op-ln ' + cls + '" style="--k:' + k + '"><span><b>' + esc(t[0]) + '</b>' + esc(t.slice(1).join(' — ')) + '</span></div>' +
           W.map(function (w, i) {
             var c = w.c[n] || [], b = i < W.length - 1 ? y[i + 1] : null, d = i && v[i] !== null && v[i - 1] ? Math.round((v[i] / v[i - 1] - 1) * 100) : null;
-            if (s && !nx(w)) return '<div class="op-cl s3 ' + cls + '" style="--i:' + i + ';--k:' + k + '"><div class="op-tp">' + (c[1] ? '<div class="op-v">' + esc(c[1]) + '</div>' : '') + (c[2] ? '<small>' + opsInl(c[2]) + '</small>' : '') +
-              (y[i] === null ? '' : '<div class="op-g"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">' + (b === null ? '' : '<polyline points="0,' + y[i] + ' 100,' + b + '"/>') + '</svg><i style="top:' + y[i] + 'px"></i></div>') + '</div>' + s3(c) + '</div>';
+            if (s && !nx(w)) return '<div class="op-cl s3 ' + cls + '" style="--i:' + i + ';--k:' + k + '"><div class="op-tp">' + (c[1] ? '<div class="op-v">' + esc(c[1]) + '</div>' : '') + (c[2] && y[i] === null ? '<small>' + opsInl(c[2]) + '</small>' : '') +
+              (y[i] === null ? '' : '<div class="op-g"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">' + (b === null ? '' : '<polyline points="0,' + y[i] + ' 100,' + b + '"/>') + '</svg><i style="top:' + y[i] + 'px"></i></div>') + '</div>' + s3(c, y[i] !== null) + '</div>';
             return '<div class="op-cl ' + (s ? 's3 ' : '') + cls + (nx(w) ? ' nx' : '') + (v[i] !== null && v[i] === best ? ' best' : '') + '" style="--i:' + i + ';--k:' + k + '">' +
               (nx(w) ? '<div class="op-nx">' + (c[1] ? esc(c[1]) : '할 일') + '</div>' : y[i] === null ? (c[1] ? '<div class="op-v">' + esc(c[1]) + '</div>' : '') : '<div class="op-v">' + esc(c[1]) + (v[i] === best ? '<span class="op-bs">' + (low ? '최저' : '최고') + '</span>' : '') + '</div>' +
                 '<div class="op-dl' + (d ? ((d < 0) === low ? ' up' : ' dn') : '') + '">' + (d === null ? '시작' : d ? '지난주보다 ' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%' : '지난주와 비슷') + '</div>' +

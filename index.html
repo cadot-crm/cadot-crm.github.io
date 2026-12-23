@@ -1953,6 +1953,11 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
 .op-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px}.op-h h2{font-size:20px;margin:0}.op-h .small{margin-left:auto}
 .op-a h3{font-size:15px;margin:26px 0 8px}.op-a .op-b>h3:first-child{margin-top:0}
 .op-a p{margin:6px 0;font-size:13.5px;line-height:1.65}.op-a ul{margin:6px 0;padding-left:18px;font-size:13.5px;line-height:1.75}
+.op-a li.op-c{list-style:none;margin-left:-18px}
+.op-c button{display:flex;gap:10px;align-items:flex-start;width:100%;padding:6px 8px;border:0;border-radius:8px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.op-c button:disabled{cursor:default}
+.op-c button:not(:disabled):hover{background:var(--sunk)}
+.op-c i{flex:none;position:relative;width:17px;height:17px;margin-top:3px;border:1.5px solid #b8c4d6;border-radius:5px;background:#fff}
+.op-c.on i{border-color:var(--accent);background:var(--accent)}.op-c.on i::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .op-tw{overflow-x:auto;margin:10px 0}
 .op-t{width:100%;border-collapse:collapse;font-size:13px}.op-t th,.op-t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .op-t th:first-child{text-align:left;font-weight:600}.op-t thead th{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--sunk);white-space:nowrap}
@@ -5152,8 +5157,8 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     if (S.view === 'ops') VIEW.ops.update();
   }
   /** 직접 쓴 글: ## 소제목 / - 목록 / | 표 | / **굵게** 만 지원 */
-  function opsText(s) {
-    var h = '', ul = false, tb = [];
+  function opsText(s, ed) {
+    var h = '', ul = false, tb = [], ck = 0;
     var inl = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
     var flush = function () {
       if (ul) { h += '</ul>'; ul = false; }
@@ -5162,7 +5167,9 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     String(s || '').split(/\r?\n/).forEach(function (l) {
       l = l.trim();
       if (/^\|.*\|$/.test(l)) { if (ul) flush(); if (!/^[|\s:-]+$/.test(l)) tb.push(l.slice(1, -1).split('|').map(function (c) { return c.trim(); })); return; }
-      if (/^- /.test(l)) { if (tb.length) flush(); if (!ul) { h += '<ul>'; ul = true; } h += '<li>' + inl(l.slice(2)) + '</li>'; return; }
+      if (/^- /.test(l)) { if (tb.length) flush(); if (!ul) { h += '<ul>'; ul = true; }
+        var k = /^- \[([ x])\] (.*)$/.exec(l), on = k && k[1] === 'x';   // - [x] 끝난 일 / - [ ] 할 일
+        h += k ? '<li class="op-c' + (on ? ' on' : '') + '"><button type="button" role="checkbox" aria-checked="' + on + '"' + (ed ? ' data-act="op-ck" data-i="' + ck++ + '"' : ' disabled') + '><i></i><span>' + inl(k[2]) + '</span></button></li>' : '<li>' + inl(l.slice(2)) + '</li>'; return; }
       flush(); if (!l) return;
       h += /^## /.test(l) ? '<h3>' + inl(l.slice(3)) + '</h3>' : '<p>' + inl(l) + '</p>';
     });
@@ -5182,7 +5189,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       if (p) {
         el.innerHTML = '<div class="toolbar rp-tool op-bar"><button type="button" class="btn" data-act="op-back">‹ 목록</button><span style="flex:1"></span>' +
           (ed ? '<button type="button" class="btn" data-act="op-edit" data-id="' + esc(p.id) + '">수정</button>' : '') + '<button type="button" class="btn primary" data-act="rp-print">인쇄 · PDF 저장</button></div>' +
-          '<article class="rp op-a"><header class="op-h"><h2>' + esc(p.title || '(제목 없음)') + '</h2><span class="muted small">' + esc(md(p.date)) + (p.by ? ' · ' + esc(p.by) : '') + '</span></header><div class="op-b">' + opsText(p.body) + '</div></article>';
+          '<article class="rp op-a"><header class="op-h"><h2>' + esc(p.title || '(제목 없음)') + '</h2><span class="muted small">' + esc(md(p.date)) + (p.by ? ' · ' + esc(p.by) : '') + '</span></header><div class="op-b">' + opsText(p.body, ed) + '</div></article>';
         return;
       }
       OPS.open = '';
@@ -5196,7 +5203,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
   function opsGo(id) { if (id) OPS.y = window.scrollY || 0; OPS.open = id; VIEW.ops.update(); window.scrollTo(0, id ? 0 : OPS.y || 0); }
   MODAL.opsw = function (m) {
     return mh(m.title) + '<div class="mb"><div class="grid2"><label class="field"><span>날짜</span><input class="inp" type="date" id="op-date" value="' + esc(m.date) + '"></label><label class="field"><span>제목</span><input class="inp" id="op-title" value="' + esc(m.t) + '"></label></div>' +
-      '<label class="field"><span>내용</span><textarea class="inp" id="op-body" rows="16">' + esc(m.body) + '</textarea></label><p class="hint">소제목은 「## 」, 목록은 「- 」로 시작 · 굵게는 **글자** · 표는 | 칸 | 칸 |</p></div>' +
+      '<label class="field"><span>내용</span><textarea class="inp" id="op-body" rows="16">' + esc(m.body) + '</textarea></label><p class="hint">소제목은 「## 」, 목록은 「- 」, 체크 칸은 「- [ ] 」(끝난 일은 「- [x] 」)로 시작 · 굵게는 **글자** · 표는 | 칸 | 칸 |</p></div>' +
       '<footer>' + (m.has ? '<button class="btn danger" data-act="op-del" style="margin-right:auto">지우기</button>' : '') + '<button class="btn" data-act="modal-close">닫기</button><button class="btn primary" data-act="op-save">저장</button></footer>';
   };
   VIEW.report = {
@@ -5329,6 +5336,12 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     VIEW.report.mount();
   };
   ACT['op-open'] = function (el) { opsGo(el.dataset.id); };
+  ACT['op-ck'] = function (el) {
+    var r = OPS.m[OPS.open], i = +el.dataset.i, n = 0; if (!r) return;
+    var o = clone(r); delete o.id;
+    o.body = String(r.body).split('\n').map(function (l) { return /^\s*- \[[ x]\] /.test(l) && n++ === i ? l.replace(/\[([ x])\]/, function (_, c) { return c === 'x' ? '[ ]' : '[x]'; }) : l; }).join('\n');
+    opsSave(r.id, o);
+  };
   ACT['op-back'] = function () { opsGo(''); };
   ACT['op-new'] = function () { openModal({ type: 'opsw', title: '글쓰기', id: 'r' + Date.now().toString(36), date: today(), t: '', body: '', wide: true }); };
   ACT['op-edit'] = function (el) { var r = OPS.m[el.dataset.id]; if (r) openModal({ type: 'opsw', title: '글 수정', id: r.id, date: r.date, t: r.title || '', body: r.body || '', by: r.by, has: true, wide: true }); };

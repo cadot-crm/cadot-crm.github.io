@@ -1437,7 +1437,10 @@ window.CadotAdv = (function(){
         all.push({l4:l4,nm:r[inm]||'',at:at,visit:r[iv]||'',vd:vd,st:r[ist]||'',src:isrc>=0?r[isrc]||'':'',res:ires>=0?r[ires]||'':''});
         if(/취소/.test(r[ist]||''))return;if(!m[l4])m[l4]={at:r[iat]||'',visit:r[iv]||'',st:r[ist]||''};list.push({l4:l4,nm:r[inm]||'',visit:r[iv]||'',st:r[ist]||''})});
       all.sort(function(a,b){return a.at<b.at?1:a.at>b.at?-1:0});
-      BK.map=m;BK.list=list;BK.rows=all;BK.upd=((rows.slice(0,h).join(' ').match(/\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}/)||[''])[0]);BK.err='';BK.at=Date.now();BK.loading=false;try{window.dispatchEvent(new Event('cadotbk'))}catch(_){}update();
+      BK.map=m;BK.list=list;BK.rows=all;
+      // 취소됐고 다른 날짜로 옮겨지지도 않은 예약(달력 빨간 표시용): 같은 사람의 살아 있는 예약이 없을 때만
+      BK.cx=all.filter(function(x,i){return /취소/.test(x.st)&&!all.some(function(y,j){return y.l4===x.l4&&y.nm===x.nm&&(!/취소/.test(y.st)||(j<i&&y.visit===x.visit))})});
+      BK.upd=((rows.slice(0,h).join(' ').match(/\d{4}-\d{2}-\d{2} \d{1,2}:\d{2}/)||[''])[0]);BK.err='';BK.at=Date.now();BK.loading=false;try{window.dispatchEvent(new Event('cadotbk'))}catch(_){}update();
     }).catch(function(e){BK.loading=false;BK.err=String(e&&e.stack||e);BK.at=Date.now()-5e5});
   }
   window.CadotBK={get:function(){return BK},load:bkLoad};
@@ -1842,6 +1845,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .mgrid{border:0;border-radius:12px;overflow:hidden;box-shadow:var(--card-line)}
 .mcell{transition:background .12s}.mcell:hover{background:#f5f8ff}
 .mcell.today .mday{display:inline-grid;place-items:center;align-self:flex-start;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:var(--accent);color:#fff}
+
+.bkrsv.cx{border-left-color:#e5484d;background:#fdecee;color:#c0262f;opacity:1}
 
 /* --- 서랍·모달 --- */
 .scrim,.modal-wrap{background:rgba(14,26,51,.42)}
@@ -3098,7 +3103,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       var monthSems = sems.filter(function (s) { return monthOf(s.date) === ym; });
       var total = monthSems.reduce(function (a, s) { return a + (bm[s.date + '|' + s.time] || []).length; }, 0);
       $('#cal-body').innerHTML = '<div class="mgrid">' + head + cells + '</div>' +
-        '<p class="hint" style="margin-top:10px"><span class="bkrsv" style="display:inline-block;width:auto">예약</span> = 가치차림 예약 사이트에 잡힌 1:1 방문 상담 · 누르면 고객 카드<br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>';
+        '<p class="hint" style="margin-top:10px"><span class="bkrsv" style="display:inline-block;width:auto">예약</span> = 가치차림 예약 사이트에 잡힌 1:1 방문 상담 · 누르면 고객 카드 &nbsp; <span class="bkrsv cx" style="display:inline-block;width:auto">취소</span> = 취소된 예약(다른 시간으로 옮긴 건 제외)<br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>';
     }
   };
   // ---------------------------------------------------------------- 보기: 통화 도우미
@@ -5722,7 +5727,16 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       var t = '방문 예약 ' + x.visit + ' · ' + nm + ' · ' + x.st + (hit ? ' — 누르면 고객 카드' : ' — CRM에 없는 번호');
       return hit ? '<button type="button" class="bkrsv" data-act="search-go" data-id="' + esc(hit.c.id) + '" title="' + esc(t) + '"><b>' + (hit.c.bk1 && hit.c.bk1.zoom && hit.c.bk1.date === d ? '줌' : '예약') + '</b> ' + esc(tm) + ' ' + esc(nm) + '</button>'
         : '<span class="bkrsv no" title="' + esc(t) + '"><b>예약</b> ' + esc(tm) + ' ' + esc(nm) + '</span>';
-    }).join('') + bkSpCell(d, B);
+    }).join('') + bkCxCell(d, B) + bkSpCell(d, B);
+  }
+  function bkCxCell(d, B) {   // 취소된 예약. CRM에 다른 시간 예약이 있으면 옮겨진 것이라 표시 안 함
+    return ((B && B.cx) || []).filter(function (x) { return x.vd === d; }).map(function (x) {
+      var tm = (String(x.visit).match(/(\d{1,2}:\d{2})/) || ['', ''])[1];
+      var hit = list().filter(function (y) { return String(y.c.phone || '').replace(/\D/g, '').slice(-4) === x.l4; })[0], b = hit && hit.c.bk1, nm = hit ? (hit.c.name || x.nm) : x.nm;
+      if (b && b.date && !b.demo && (b.date !== d || (b.time && tm && b.time !== tm))) return '';
+      var t = '취소된 예약 ' + x.visit + ' · ' + nm + (hit ? ' — 누르면 고객 카드' : ' — CRM에 없는 번호'), h = '<b>취소</b> <s>' + esc(tm) + ' ' + esc(nm) + '</s>';
+      return hit ? '<button type="button" class="bkrsv cx" data-act="search-go" data-id="' + esc(hit.c.id) + '" title="' + esc(t) + '">' + h + '</button>' : '<span class="bkrsv no cx" title="' + esc(t) + '">' + h + '</span>';
+    }).join('');
   }
   function bkSpCell(d, B) {
     var inSheet = {}; ((B && B.list) || []).forEach(function (x) { if (String(x.visit).slice(0, 10) === d) inSheet[x.l4] = 1; });

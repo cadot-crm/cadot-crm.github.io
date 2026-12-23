@@ -1712,7 +1712,7 @@ window.CadotAdv = (function(){
   }
   /* 매출 탭용: 기간 메타 광고비 합계 (2026-12-04) */
   function spend(s,e){wire();var v=0;if(AD&&AD.meta)AD.meta.days.forEach(function(x){if(x.d>=s&&x.d<=e)v+=+x.spend||0});return {v:v,ready:adLoaded,since:(AD&&AD.since)||''}}
-  return {mount:mount, close:close, render:chart, update:update, spend:spend, adAt:function(){wire();return (AD&&AD.updatedAt)||""}};
+  return {mount:mount, close:close, render:chart, update:update, spend:spend, raw:function(){wire();return (AD&&AD.meta)||null}, adAt:function(){wire();return (AD&&AD.updatedAt)||""}};
 })();
 
 </script>
@@ -1940,6 +1940,43 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
 .toast{border-radius:8px}.toast.u2-open{animation:u2fade var(--t1) linear}
 @media (prefers-reduced-motion:reduce){html.u2-in *{animation:none!important}}
 @media print{html.u2-in *{animation:none!important}}
+
+/* --- 운영 현황(리포트 게시판, 2026-12-23) --- */
+.op-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+.op-go{display:flex;align-items:center;gap:8px;margin-left:auto}.op-go .inp{width:150px}
+.op-l{padding:0;overflow:hidden}
+.op-r{display:grid;grid-template-columns:72px 46px minmax(0,1fr);gap:14px;align-items:center;width:100%;padding:13px 18px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background var(--t1) var(--e-std)}
+.op-r:last-child{border-bottom:0}.op-r:hover{background:var(--sunk)}
+.op-d{font-size:12.5px;color:var(--mute)}
+.op-k{display:inline-block;padding:3px 0;width:44px;text-align:center;border-radius:6px;font-size:11.5px;font-weight:700;background:var(--sunk);color:var(--ink-2)}
+.op-k.w{background:#e8f0ff;color:#0a4fd6}.op-k.r{background:var(--ink);color:#fff}
+.op-tt{min-width:0}.op-tt b{font-size:14px;font-weight:600}.op-tt i{margin-left:8px;font-style:normal;font-size:11px;font-weight:600;color:var(--accent)}
+.op-tt small{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op-more{display:flex;justify-content:center;margin-top:14px}
+.op-pn{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.rp.op-a{max-width:none;padding:26px 30px 30px}
+.op-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px}.op-h h2{font-size:20px;margin:0}.op-h .small{margin-left:auto}
+.op-ks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.op-kp{padding:14px 16px;border-left:1px solid var(--line)}.op-kp:first-child{border-left:0}
+.op-kp span{display:block;font-size:12px;color:var(--ink-2)}.op-kp b{display:block;margin:5px 0 3px;font-size:22px;font-weight:700;white-space:nowrap}.op-kp b small{margin-left:2px;font-size:12px;font-weight:500}
+.op-kp em{display:block;min-height:17px;font-style:normal;font-size:12px;color:var(--mute)}.op-kp em.up{color:#0b8a4b}.op-kp em.dn{color:#c93434}
+.op-cmp{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.op-a h3{font-size:15px;margin:26px 0 8px}.op-a .op-b>h3:first-child{margin-top:0}
+.op-a p{margin:6px 0;font-size:13.5px;line-height:1.65}.op-a ul{margin:6px 0;padding-left:18px;font-size:13.5px;line-height:1.75}
+.op-a p.op-cmp{font-size:12px}
+.op-tw{overflow-x:auto;margin:10px 0}
+.op-t{width:100%;border-collapse:collapse;font-size:13px}.op-t th,.op-t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.op-t th:first-child{text-align:left;font-weight:600}.op-t thead th{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--sunk);white-space:nowrap}
+.op-t.lk tbody tr{cursor:pointer}.op-t.lk tbody tr:hover{background:var(--sunk)}
+.op-memo{margin:0 0 20px;padding:14px 18px;border-radius:10px;background:var(--sunk)}.op-memo>b{font-size:13px}
+@media (max-width:900px){
+  .op-r{grid-template-columns:46px minmax(0,1fr);gap:3px 10px;padding:12px 14px}.op-d{grid-column:2;grid-row:1}.op-k{grid-row:1/3;grid-column:1}.op-tt{grid-column:2}
+  .op-tt small{white-space:normal}
+  .op-go{margin-left:0}.rp.op-a{padding:18px 16px 22px}.op-h .small{margin-left:0;width:100%}
+  .op-ks{grid-template-columns:repeat(2,minmax(0,1fr))}.op-kp{border-left:0;border-top:1px solid var(--line)}.op-kp:nth-child(-n+2){border-top:0}.op-kp:nth-child(even){border-left:1px solid var(--line)}
+  .op-pn .btn{flex:1;min-width:0;white-space:normal;height:auto;padding:8px 10px;font-size:12px}
+  .op-t th:first-child{min-width:110px}
+}
 </style>
 <script>
 /* UI2 (2026-12-22) — 레일 접기·검색 자리·화면 전환 모션. 앱 데이터는 건드리지 않음 */
@@ -2340,8 +2377,9 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
 
   var RESULTS = CT0.callResults;
   function isTM() { return window.CADOT_ROLE === 'tm'; }
-  var VIEWS_T = { ads: '광고 성과', rev: '매출', today: '오늘', customers: '고객', report: '보고서', tmlog: '작업 로그', calendar: '캘린더', call: '통화', sms: '문자', manual: '매뉴얼', settings: '설정' };
+  var VIEWS_T = { ads: '광고 성과', ops: '운영 현황', rev: '매출', today: '오늘', customers: '고객', report: '보고서', tmlog: '작업 로그', calendar: '캘린더', call: '통화', sms: '문자', manual: '매뉴얼', settings: '설정' };
   var ICON = {
+    ops: '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8.5h3M8 12.5h8M8 16h8"/><path d="M14 8.5h2"/></svg>',
     rev: '<svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg>',
     ads: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>',
     today: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="m15 16 2 2 4-4"/></svg>',
@@ -2720,7 +2758,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       customers: n ? '<i class="num">' + n + '</i>' : '',
       calendar: vis ? '<i class="num">' + vis + '</i>' : ''
     };
-    var NG = { ads: '성과', rev: '성과', customers: '고객', report: '고객', tmlog: '고객', calendar: '고객', call: '응대', sms: '응대', manual: '관리', settings: '관리' }, ng = '';
+    var NG = { ads: '성과', ops: '성과', rev: '성과', customers: '고객', report: '고객', tmlog: '고객', calendar: '고객', call: '응대', sms: '응대', manual: '관리', settings: '관리' }, ng = '';
     $('#nav').innerHTML = navKeys().map(function (k) {
       var lb = NG[k] !== ng ? '<div class="lab">' + (ng = NG[k]) + '</div>' : '';
       return lb + '<button title="' + VIEWS_T[k] + '" type="button" data-act="nav" data-view="' + k + '"' + (k === 'report' || k === 'tmlog' ? ' class="navsub"' : '') + (S.view === k ? ' aria-current="page"' : '') + '>' + ICON[k] + '<span>' + VIEWS_T[k] + '</span><span class="badge">' + (badge[k] || '') + '</span></button>';
@@ -5114,6 +5152,146 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     ntfBadge();
   }
   if (document.readyState === 'complete') setTimeout(ntfInit, 0); else window.addEventListener('load', ntfInit);
+  // ---------------------------------------------------------------- 운영 현황(날짜별 리포트 게시판, 2026-12-23)
+  // 일간·주간 글은 광고(adstats)·고객 기록·예약 시트에서 그때그때 계산. 직접 쓴 글과 운영 메모만 docs 'reports' 에 저장
+  // 글 id: 일간 d날짜 · 주간 w월요일 · 직접 쓴 글 r… (일간·주간 id 로 저장된 문서는 그 글의 운영 메모)
+  var OPS = { f: 'all', open: '', n: 20, sub: false, m: {}, START: '2026-11-18' };
+  function opsSub() {
+    if (OPS.sub || S.mode !== 'shared' || !Store.db) return; OPS.sub = true;
+    Store.db.collection('reports').onSnapshot(function (snap) {
+      var m = {}; snap.docs.forEach(function (d) { var v = d.data(); if (v) { var o = clone(v); o.id = d.id; m[d.id] = o; } });
+      overlayLocal('reports/', m); OPS.m = m; if (S.view === 'ops') scheduleRender();
+    }, function (e) { OPS.sub = false; dbErr(e); });
+  }
+  function opsSave(id, body) {
+    if (body) { var o = clone(body); o.id = id; OPS.m[id] = o; } else delete OPS.m[id];
+    if (!S.demo && S.mode === 'shared') dbWrite('reports/' + id, body);
+    if (S.view === 'ops') VIEW.ops.update();
+  }
+  function opsDay(d) { var x = L.parse(d); return (x.getMonth() + 1) + '월 ' + x.getDate() + '일(' + L.WD[x.getDay()] + ')'; }
+  function opsN(v) { return Math.round(v || 0).toLocaleString(); }
+  function opsLive(r) { return r.vd && !/취소|거절|정리/.test(r.st || ''); }
+  function opsUniq(rows) { var s = {}, o = []; rows.forEach(function (r) { if (!s[r.l4]) { s[r.l4] = 1; o.push(r); } }); return o; }
+  /** 기간 집계 — 모두 그날 일어난 일 기준(광고 집행일 · 신청 접수일 · 통화한 날 · 예약 접수일 · 방문일) */
+  function opsAgg(s, e, src) {
+    var o = { s: s, e: e, spend: 0, imp: 0, clk: 0, lead: 0, ads: {}, inn: 0, call: 0, conn: 0, na: 0, bk: [], vis: [], att: 0, no: 0, wait: 0 };
+    var inR = function (d) { return d >= s && d <= e; };
+    src.days.forEach(function (x) {
+      if (!inR(x.d)) return;
+      ['spend', 'imp', 'clk', 'lead'].forEach(function (k) { o[k] += +x[k] || 0; });
+      var a = src.ads[x.a] || {}, nm = String(a.name || x.a).replace(/^[AB] · /, ''), b = o.ads[nm] = o.ads[nm] || { spend: 0, clk: 0, imp: 0, lead: 0 };
+      ['spend', 'imp', 'clk', 'lead'].forEach(function (k) { b[k] += +x[k] || 0; });
+    });
+    src.cust.forEach(function (d) { if (inR(d)) o.inn++; });
+    var c = {}, cn = {}, na = {};
+    src.calls.forEach(function (k) { if (!inR(k.day)) return; c[k.cid] = 1; if (k.call === '연결') cn[k.cid] = 1; else if (k.call === '부재') na[k.cid] = 1; });
+    o.call = Object.keys(c).length; o.conn = Object.keys(cn).length; o.na = Object.keys(na).filter(function (k) { return !cn[k]; }).length;
+    o.bk = opsUniq(src.bk.filter(function (r) { return opsLive(r) && inR(String(r.at).slice(0, 10)); }));
+    o.vis = opsUniq(src.bk.filter(function (r) { return opsLive(r) && inR(r.vd); }));
+    o.vis.forEach(function (r) { if (/불참/.test(r.res)) o.no++; else if (/참석/.test(r.res)) o.att++; else o.wait++; });
+    return o;
+  }
+  function opsSrc() {
+    var B = window.CadotBK ? window.CadotBK.get() : {}, ad = window.CadotAdv.raw() || {};
+    if (window.CadotBK) window.CadotBK.load();
+    return { days: ad.days || [], ads: ad.ads || {}, adOk: !!ad.days, bkOk: !!B.at, bk: (B.rows || []), calls: repCalls(),
+      cust: list().filter(function (x) { return x.c.close !== '무효' && x.c.inAt; }).map(function (x) { return L.dayOf(x.c.inAt); }) };
+  }
+  function opsSum(o) { return '광고비 ' + opsN(o.spend) + '원 · 신청 ' + o.inn + '건 · 통화 연결 ' + o.conn + '명 · 예약 ' + o.bk.length + '명' + (o.vis.length ? ' · 방문 예정 ' + o.vis.length + '명 중 참석 ' + o.att + '명' : ''); }
+  function opsPosts(src) {
+    var out = [], t = today(), st = OPS.START, d;
+    for (d = t; d >= st; d = L.addDays(d, -1)) out.push({ id: 'd' + d, k: 'd', date: d, s: d, e: d, title: opsDay(d) + ' 일간 리포트' });
+    for (d = mondayOf(t); L.addDays(d, 6) >= st; d = L.addDays(d, -7)) { var e = L.addDays(d, 6), s = d < st ? st : d; out.push({ id: 'w' + d, k: 'w', date: e > t ? t : e, s: s, e: e, title: opsDay(s) + ' ~ ' + opsDay(e) + ' 주간 리포트' }); }
+    Object.keys(OPS.m).forEach(function (id) { var r = OPS.m[id]; if (id.charAt(0) === 'r' && r.date) out.push({ id: id, k: 'r', date: r.date, title: r.title || '(제목 없음)', body: r.body || '', by: r.by || '', at: r.at || '' }); });
+    var ord = { r: 0, w: 1, d: 2 };
+    return out.sort(function (a, b) { return a.date !== b.date ? (a.date < b.date ? 1 : -1) : ord[a.k] !== ord[b.k] ? ord[a.k] - ord[b.k] : (a.at < b.at ? 1 : -1); });
+  }
+  var OPS_K = { d: '일간', w: '주간', r: '보고' };
+  function opsTag(k) { return '<span class="op-k ' + k + '">' + OPS_K[k] + '</span>'; }
+  /** 직접 쓴 글: ## 소제목 / - 목록 / | 표 | / **굵게** 만 지원 */
+  function opsText(s) {
+    var h = '', ul = false, tb = [];
+    var inl = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+    var flush = function () {
+      if (ul) { h += '</ul>'; ul = false; }
+      if (tb.length) { h += '<div class="op-tw"><table class="op-t"><thead><tr>' + tb[0].map(function (c) { return '<th>' + inl(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + tb.slice(1).map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + inl(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; tb = []; }
+    };
+    String(s || '').split(/\r?\n/).forEach(function (l) {
+      l = l.trim();
+      if (/^\|.*\|$/.test(l)) { if (ul) flush(); if (!/^[|\s:-]+$/.test(l)) tb.push(l.slice(1, -1).split('|').map(function (c) { return c.trim(); })); return; }
+      if (/^- /.test(l)) { if (tb.length) flush(); if (!ul) { h += '<ul>'; ul = true; } h += '<li>' + inl(l.slice(2)) + '</li>'; return; }
+      flush(); if (!l) return;
+      h += /^## /.test(l) ? '<h3>' + inl(l.slice(3)) + '</h3>' : '<p>' + inl(l) + '</p>';
+    });
+    flush(); return h;
+  }
+  function opsDiff(cur, base, low) {
+    if (!base || !isFinite(cur)) return '';
+    var c = (cur / base - 1) * 100; if (Math.abs(c) < 5) return '<em>평소 수준</em>';
+    return '<em class="' + ((c > 0) !== !!low ? 'up' : 'dn') + '">' + (c > 0 ? '▲ ' : '▼ ') + Math.abs(c).toFixed(0) + '%</em>';
+  }
+  function opsBody(p, src) {
+    var o = opsAgg(p.s, p.e, src), wk = p.k === 'w', n = wk ? 7 : 1, b = opsAgg(L.addDays(p.s, -7), L.addDays(p.s, -1), src), div = wk ? 1 : 7;
+    if (L.addDays(p.s, -7) < OPS.START) b = opsAgg('2000-01-01', '2000-01-01', src);   // 비교할 직전 7일이 다 없으면 비교 안 함
+    if (p.e >= today()) b = opsAgg('2000-01-01', '2000-01-01', src);                    // 아직 안 끝난 날·주는 비교하지 않음
+    var cpl = o.lead ? o.spend / o.lead : 0, bcpl = b.lead ? b.spend / b.lead : 0, ctr = o.imp ? o.clk / o.imp * 100 : 0, bctr = b.imp ? b.clk / b.imp * 100 : 0;
+    var K = function (l, v, u, s) { return '<div class="op-kp"><span>' + l + '</span><b class="num">' + v + '<small>' + u + '</small></b>' + (s || '<em></em>') + '</div>'; };
+    var h = '<div class="op-ks">' + K('광고비', opsN(o.spend), '원', b.spend ? '<em>' + (wk ? '지난주 ' : '7일 평균 ') + opsN(b.spend / div) + '원</em>' : '') + K('신청', o.inn, '건', opsDiff(o.inn, b.inn / div)) +
+      K('신청 1건당 광고비', cpl ? opsN(cpl) : '–', cpl ? '원' : '', opsDiff(cpl, bcpl, true)) + K('통화 연결', o.conn, '명', '<em>통화한 ' + o.call + '명 중</em>') +
+      K('방문 예약', o.bk.length, '명', opsDiff(o.bk.length, b.bk.length / div)) + K('방문 참석', o.att, '명', '<em>' + (o.vis.length ? '예정 ' + o.vis.length + '명 중' : '방문 일정 없음') + '</em>') + '</div>';
+    if (b.spend) h += '<p class="op-cmp">비교 기준: ' + (wk ? '지난주 합계' : '직전 7일 하루 평균') + '</p>';
+    if (wk) {
+      var rows = '', d;
+      for (d = p.s; d <= p.e && d <= today(); d = L.addDays(d, 1)) { var x = opsAgg(d, d, src); rows += '<tr data-act="op-open" data-id="d' + d + '"><th>' + opsDay(d) + '</th><td>' + opsN(x.spend) + '</td><td>' + x.inn + '</td><td>' + (x.lead ? opsN(x.spend / x.lead) : '–') + '</td><td>' + x.conn + '</td><td>' + x.bk.length + '</td><td>' + (x.vis.length ? x.att + ' / ' + x.vis.length : '–') + '</td></tr>'; }
+      h += '<h3>날짜별</h3><div class="op-tw"><table class="op-t lk"><thead><tr><th>날짜</th><th>광고비(원)</th><th>신청</th><th>신청 1건당(원)</th><th>통화 연결</th><th>예약</th><th>참석 / 방문 예정</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    h += '<h3>광고</h3><p>노출 ' + opsN(o.imp) + '회 · 링크 클릭 ' + opsN(o.clk) + '회 · 클릭률 ' + ctr.toFixed(2) + '%' + (bctr ? ' (' + (wk ? '지난주 ' : '직전 7일 ') + bctr.toFixed(2) + '%)' : '') + '</p>';
+    var ak = Object.keys(o.ads).filter(function (k) { return o.ads[k].spend > 0; }).sort(function (x, y) { return o.ads[y].spend - o.ads[x].spend; });
+    if (ak.length) h += '<div class="op-tw"><table class="op-t"><thead><tr><th>광고</th><th>광고비(원)</th><th>클릭</th><th>신청(메타)</th><th>신청 1건당(원)</th></tr></thead><tbody>' + ak.map(function (k) { var a = o.ads[k]; return '<tr><th>' + esc(k) + '</th><td>' + opsN(a.spend) + '</td><td>' + a.clk + '</td><td>' + a.lead + '</td><td>' + (a.lead ? opsN(a.spend / a.lead) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    h += '<h3>통화 · 예약</h3><p>통화 ' + o.call + '명 · 연결 ' + o.conn + '명 · 부재 ' + o.na + '명 · 새로 잡힌 방문 예약 ' + o.bk.length + '명</p>';
+    if (o.bk.length) h += '<ul>' + o.bk.map(function (r) { return '<li>' + esc(opsNm(r)) + ' — 방문 ' + esc(r.visit) + '</li>'; }).join('') + '</ul>';
+    h += '<h3>방문</h3>' + (o.vis.length ? '<p>방문 예정 ' + o.vis.length + '명 · 참석 ' + o.att + '명 · 불참 ' + o.no + '명 · ' + (p.e > today() ? '방문 전·결과 미입력 ' : '결과 미입력 ') + o.wait + '명</p><ul>' + o.vis.map(function (r) { return '<li>' + esc(opsNm(r)) + ' — ' + esc(r.visit) + ' · ' + esc(r.res || '결과 미입력') + '</li>'; }).join('') + '</ul>' : '<p class="muted">방문 일정 없음</p>');
+    return h;
+  }
+  function opsNm(r) { var s = String(r.nm || ''); return s ? s.charAt(0) + '** (' + r.l4.slice(-2) + ')' : '이름 없음 (' + r.l4.slice(-2) + ')'; }
+  VIEW.ops = {
+    mount: function () { opsSub(); $('#view').innerHTML = '<div id="ops"></div>'; this.update(); },
+    update: function () {
+      var el = $('#ops'); if (!el) { this.mount(); return; }
+      opsSub();
+      if (S.mode === 'loading') { el.innerHTML = '<div class="empty-state"><b>불러오는 중</b></div>'; return; }
+      var src = opsSrc(), all = opsPosts(src), ed = canEditContent() || S.demo, warn = '';
+      if (!src.adOk || !src.bkOk) warn = '<p class="op-cmp">' + [src.adOk ? '' : '광고 숫자', src.bkOk ? '' : '예약 시트'].filter(Boolean).join(' · ') + ' 불러오는 중 — 아직 0으로 보일 수 있음</p>';
+      var i = -1; all.forEach(function (p, j) { if (p.id === OPS.open) i = j; });
+      if (OPS.open && i >= 0) {
+        var p = all[i], same = all.filter(function (x) { return x.k === p.k; }), k = same.indexOf(p), memo = p.k !== 'r' && OPS.m[p.id], nx = same[k - 1], pv = same[k + 1];
+        el.innerHTML = '<div class="toolbar rp-tool op-bar"><button type="button" class="btn" data-act="op-back">‹ 목록</button><span style="flex:1"></span>' +
+          (ed ? (p.k === 'r' ? '<button type="button" class="btn" data-act="op-edit" data-id="' + esc(p.id) + '">수정</button>' : '<button type="button" class="btn" data-act="op-edit" data-id="' + esc(p.id) + '">' + (memo ? '운영 메모 수정' : '+ 운영 메모') + '</button>') : '') +
+          '<button type="button" class="btn primary" data-act="rp-print">인쇄 · PDF 저장</button></div>' +
+          '<article class="rp op-a"><header class="op-h">' + opsTag(p.k) + '<h2>' + esc(p.title) + '</h2><span class="muted small">' + (p.k === 'r' ? esc(md(p.date)) + (p.by ? ' · ' + esc(p.by) : '') : p.e >= today() ? '진행 중 · 숫자가 계속 바뀜' : '광고 · CRM · 예약 시트 자동 집계') + '</span></header>' + warn +
+          (memo ? '<section class="op-memo"><b>운영 메모</b>' + opsText(memo.body) + '</section>' : '') + '<div class="op-b">' + (p.k === 'r' ? opsText(p.body) : opsBody(p, src)) + '</div></article>' +
+          '<div class="op-pn rp-tool">' + (pv ? '<button type="button" class="btn" data-act="op-open" data-id="' + esc(pv.id) + '">‹ ' + esc(pv.title) + '</button>' : '<span></span>') + (nx ? '<button type="button" class="btn" data-act="op-open" data-id="' + esc(nx.id) + '">' + esc(nx.title) + ' ›</button>' : '') + '</div>';
+        return;
+      }
+      OPS.open = '';
+      var rows = all.filter(function (x) { return OPS.f === 'all' || x.k === OPS.f; }), show = rows.slice(0, OPS.n);
+      el.innerHTML = '<div class="toolbar op-bar"><div class="seg" role="group">' + [['all', '전체'], ['r', '보고'], ['w', '주간'], ['d', '일간']].map(function (x) { return '<button type="button" data-act="op-f" data-v="' + x[0] + '" aria-pressed="' + (OPS.f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<label class="op-go"><span class="muted small">날짜로 찾기</span><input class="inp" type="date" id="op-day" min="' + OPS.START + '" max="' + today() + '"></label>' + (ed ? '<button type="button" class="btn primary" data-act="op-new">+ 글쓰기</button>' : '') + '</div>' + warn +
+        '<div class="panel op-l">' + (show.length ? show.map(function (x) {
+          var memo = x.k !== 'r' && OPS.m[x.id];
+          return '<button type="button" class="op-r" data-act="op-open" data-id="' + esc(x.id) + '"><span class="op-d num">' + esc(x.date.slice(2).replace(/-/g, '.')) + '</span>' + opsTag(x.k) + '<span class="op-tt"><b>' + esc(x.title) + '</b>' + (memo ? '<i>메모</i>' : '') + (x.k !== 'r' && x.e >= today() ? '<i>진행 중</i>' : '') + '<small>' + (x.k === 'r' ? esc(String(x.body).split(/\r?\n/).filter(function (l) { return l.trim() && !/^(##|\|)/.test(l.trim()); })[0] || '').replace(/^- /, '').replace(/\*\*/g, '') : opsSum(opsAgg(x.s, x.e, src))) + '</small></span></button>';
+        }).join('') : '<div class="empty-state small">글이 없습니다</div>') + '</div>' + (rows.length > show.length ? '<div class="op-more"><button type="button" class="btn" data-act="op-more">더 보기 (' + (rows.length - show.length) + ')</button></div>' : '');
+    }
+  };
+  document.addEventListener('change', function (ev) { if (ev.target.id === 'op-day' && ev.target.value >= OPS.START && ev.target.value <= today()) { ev.target.blur(); opsGo('d' + ev.target.value); } });
+  window.addEventListener('cadotad', function () { if (S.view === 'ops') scheduleRender(); });
+  window.addEventListener('cadotbk', function () { if (S.view === 'ops') scheduleRender(); });
+  function opsGo(id) { if (id) OPS.y = window.scrollY || 0; OPS.open = id; VIEW.ops.update(); window.scrollTo(0, id ? 0 : OPS.y || 0); }
+  MODAL.opsw = function (m) {
+    return mh(m.title) + '<div class="mb">' + (m.memo ? '' : '<div class="grid2"><label class="field"><span>날짜</span><input class="inp" type="date" id="op-date" value="' + esc(m.date) + '"></label><label class="field"><span>제목</span><input class="inp" id="op-title" value="' + esc(m.t) + '"></label></div>') +
+      '<label class="field"><span>내용</span><textarea class="inp" id="op-body" rows="' + (m.memo ? 7 : 16) + '">' + esc(m.body) + '</textarea></label><p class="hint">소제목은 「## 」, 목록은 「- 」로 시작 · 굵게는 **글자** · 표는 | 칸 | 칸 |</p></div>' +
+      '<footer>' + (m.has ? '<button class="btn danger" data-act="op-del" style="margin-right:auto">지우기</button>' : '') + '<button class="btn" data-act="modal-close">닫기</button><button class="btn primary" data-act="op-save">저장</button></footer>';
+  };
   VIEW.report = {
     mount: function () {
       var R = repRange(), t = today();
@@ -5242,6 +5420,27 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     var R = repRange(), t = today(), v = el.dataset.v;
     R.b = t; R.a = v === 'm0' ? t.slice(0, 8) + '01' : v === 'd7' ? L.addDays(t, -6) : v === 'd30' ? L.addDays(t, -29) : (repCalls().map(function (k) { return k.day; }).sort()[0] || t);
     VIEW.report.mount();
+  };
+  ACT['op-open'] = function (el) { opsGo(el.dataset.id); };
+  ACT['op-back'] = function () { opsGo(''); };
+  ACT['op-f'] = function (el) { OPS.f = el.dataset.v; OPS.n = 20; VIEW.ops.update(); };
+  ACT['op-more'] = function () { OPS.n += 30; VIEW.ops.update(); };
+  ACT['op-new'] = function () { openModal({ type: 'opsw', title: '리포트 글쓰기', id: 'r' + Date.now().toString(36), date: today(), t: '', body: '', wide: true }); };
+  ACT['op-edit'] = function (el) {
+    var id = el.dataset.id, r = OPS.m[id] || {}, memo = id.charAt(0) !== 'r';
+    openModal({ type: 'opsw', title: memo ? '운영 메모' : '리포트 수정', id: id, memo: memo, date: r.date || id.slice(1), t: r.title || '', body: r.body || '', has: !!OPS.m[id], wide: !memo });
+  };
+  ACT['op-save'] = function () {
+    var m = S.modal; if (!m || m.type !== 'opsw') return;
+    if (!canEditContent() && !S.demo) { toast('관리자 계정만 쓸 수 있습니다'); return; }
+    var body = $('#op-body').value.trim(), r = { date: m.date, body: body, at: now(), by: opName() };
+    if (!m.memo) { r.date = $('#op-date').value; r.title = $('#op-title').value.trim(); if (!r.date || !r.title) { toast('날짜와 제목을 넣으세요'); return; } }
+    if (!body) { toast('내용을 넣으세요'); return; }
+    closeModal(); OPS.open = m.id; opsSave(m.id, r); toast('저장했습니다');
+  };
+  ACT['op-del'] = function () {
+    var m = S.modal; if (!m || m.type !== 'opsw') return;
+    openModal({ type: 'confirm', title: m.memo ? '운영 메모 지우기' : '리포트 지우기', body: '지운 글은 되돌릴 수 없습니다. 지울까요?', yes: '지우기', danger: true, onYes: function () { if (!m.memo) OPS.open = ''; opsSave(m.id, null); toast('지웠습니다'); } });
   };
   ACT['rp-print'] = function () { window.print(); };
   ACT['tl-day'] = function (el) { S.tlDay = L.addDays(today(), +el.dataset.v); VIEW.tmlog.mount(); };

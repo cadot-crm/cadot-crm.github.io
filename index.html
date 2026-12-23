@@ -3117,7 +3117,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       var monthSems = sems.filter(function (s) { return monthOf(s.date) === ym; });
       var total = monthSems.reduce(function (a, s) { return a + (bm[s.date + '|' + s.time] || []).length; }, 0);
       $('#cal-body').innerHTML = '<div class="mgrid wd5">' + head + cells + '</div>' + (wknd ? '<div class="wknds"><b>주말 예약</b>' + wknd + '</div>' : '') +
-        '<p class="hint" style="margin-top:10px"><span class="bkrsv" style="display:inline-block;width:auto">예약</span> = 가치차림 예약 사이트에 잡힌 1:1 방문 상담 · 누르면 고객 카드 &nbsp; <span class="bkrsv cx" style="display:inline-block;width:auto">취소</span> = 취소된 예약(다른 시간으로 옮긴 건 제외)<br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>' +
+        '<p class="hint" style="margin-top:10px"><span class="bkrsv" style="display:inline-block;width:auto">예약</span> = 가치차림 예약 사이트에 잡힌 1:1 방문 상담 · 누르면 고객 카드 &nbsp; <span class="bkrsv cx" style="display:inline-block;width:auto">취소</span> = 취소된 예약(다른 시간으로 옮긴 건 제외) &nbsp; <span class="bkrsv sp" style="display:inline-block;width:auto">예약</span> = CRM에서 따로 잡은 특별 시간 예약(예약 시트의 그날 명단에는 없음)<br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>' +
         (writable() ? '<div class="bkcx-ft"><button type="button" class="btn danger" data-act="bkcx-open">예약 취소 처리</button></div>' : '');
     }
   };
@@ -5739,7 +5739,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     return B.list.filter(function (x) { return String(x.visit).slice(0, 10) === d; }).map(function (x) {
       var tm = (String(x.visit).match(/(\d{1,2}:\d{2})/) || ['', ''])[1];
       var hit = list().filter(function (y) { return String(y.c.phone || '').replace(/\D/g, '').slice(-4) === x.l4; })[0], nm = hit ? (hit.c.name || x.nm) : x.nm;
-      if (bkOff(hit && hit.c, x.l4, d, tm)) return bkCxChip(hit && hit.c, nm, x.visit, tm);
+      if (bkOff(hit && hit.c, x.l4, d, tm) || (hit && hit.c.visit === '취소' && hit.c.bk1 && hit.c.bk1.date === d)) return bkCxChip(hit && hit.c, nm, x.visit, tm);
       var t = '방문 예약 ' + x.visit + ' · ' + nm + ' · ' + x.st + (hit ? ' — 누르면 고객 카드' : ' — CRM에 없는 번호');
       return hit ? '<button type="button" class="bkrsv" data-act="search-go" data-id="' + esc(hit.c.id) + '" title="' + esc(t) + '"><b>' + (hit.c.bk1 && hit.c.bk1.zoom && hit.c.bk1.date === d ? '줌' : '예약') + '</b> ' + esc(tm) + ' ' + esc(nm) + '</button>'
         : '<span class="bkrsv no" title="' + esc(t) + '"><b>예약</b> ' + esc(tm) + ' ' + esc(nm) + '</span>';
@@ -5768,7 +5768,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     });
     list().forEach(function (x) {
       var b = x.c.bk1, l4 = String(x.c.phone || '').replace(/\D/g, '').slice(-4);
-      if (b && b.sp && !b.demo && b.date >= from && !seen[l4 + '|' + b.date]) out.push({ c: x.c, l4: l4, nm: x.c.name || '', d: b.date, tm: b.time || '' });
+      if (b && b.sp && !b.demo && b.date >= from && x.c.visit !== '취소' && !bkMoved(x.c, B) && !seen[l4 + '|' + b.date]) out.push({ c: x.c, l4: l4, nm: x.c.name || '', d: b.date, tm: b.time || '' });
     });
     return out.sort(function (a, b) { return a.d + a.tm < b.d + b.tm ? -1 : 1; });
   }
@@ -5807,11 +5807,16 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     if (S.view === 'calendar' && $('#cal-body')) VIEW.calendar.update();
     renderModal();
   };
+  // CRM 특별 시간 예약이 그 뒤 예약 시트에서 다른 날로 확정됐으면 옮겨진 것
+  function bkMoved(c, B) {
+    var b = c.bk1, l4 = String(c.phone || '').replace(/\D/g, '').slice(-4), at = String((b && b.at) || '').replace('T', ' ').slice(0, 16);
+    return !!b && ((B && B.rows) || []).some(function (r) { return r.l4 === l4 && /확정/.test(r.st) && r.vd && r.vd !== b.date && String(r.at).slice(0, 16) >= at; });
+  }
   function bkSpCell(d, B) {
     var inSheet = {}; ((B && B.list) || []).forEach(function (x) { if (String(x.visit).slice(0, 10) === d) inSheet[x.l4] = 1; });
-    return list().filter(function (x) { var b = x.c.bk1; return b && b.sp && !b.demo && b.date === d && !inSheet[String(x.c.phone || '').replace(/[^0-9]/g, '').slice(-4)]; }).map(function (x) {
+    return list().filter(function (x) { var b = x.c.bk1; return b && b.sp && !b.demo && b.date === d && !bkMoved(x.c, B) && !inSheet[String(x.c.phone || '').replace(/[^0-9]/g, '').slice(-4)]; }).map(function (x) {
       var b = x.c.bk1;
-      if (bkOff(x.c, '', d, b.time || '')) return bkCxChip(x.c, x.c.name || '', b.date + ' ' + b.time, b.time || '');
+      if (x.c.visit === '취소' || bkOff(x.c, '', d, b.time || '')) return bkCxChip(x.c, x.c.name || '', b.date + ' ' + b.time, b.time || '');
       return '<button type="button" class="bkrsv sp" data-act="search-go" data-id="' + esc(x.c.id) + '" title="특별 시간 예약 ' + esc(b.date + ' ' + b.time) + ' · ' + esc(x.c.name || '') + ' — 누르면 고객 카드"><b>' + (b.zoom ? '줌' : '예약') + '</b> ' + esc(b.time) + ' ' + esc(x.c.name || '') + '</button>';
     }).join('');
   }

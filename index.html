@@ -1848,6 +1848,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
 .bkrsv.cx{border-left-color:#e5484d;background:#fdecee;color:#c0262f;opacity:1}
 
+.mgrid.wd5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wknds{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:var(--card-line)}.wknd{display:flex;gap:12px;align-items:flex-start;margin-top:8px}.wknd>b{width:64px;flex:none;padding-top:5px}.wknd>div{min-width:180px}
 .bkcx-ft{display:flex;justify-content:flex-end;margin-top:14px}
 .btn.danger{background:#fff;border-color:#f0b4b9;color:#c0262f}.btn.danger:hover{background:#fdecee;border-color:#e5484d}
 .bkcx-note{margin:0 0 6px;padding:10px 12px;border-radius:8px;background:#fff7e8;color:#7a5000;font-size:12.5px;line-height:1.55}
@@ -3094,8 +3096,9 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       sems.forEach(function (s) { (byDay[s.date] = byDay[s.date] || []).push(s); semKeys[s.date + '|' + s.time] = 1; });
       // 세미나로 등록 안 된 시간에 들어간 예약(옛 데이터)도 보이게
       Object.keys(bm).forEach(function (k) { if (semKeys[k]) return; var p = k.split('|'); (byDay[p[0]] = byDay[p[0]] || []).push({ id: '', date: p[0], time: p[1], title: '미등록 회차', cap: 0, orphan: true }); });
-      var head = ['월', '화', '수', '목', '금', '토', '일'].map(function (w) { return '<div class="mhd">' + w + '</div>'; }).join('');
-      var cells = '', d = start;
+      var head = ['월', '화', '수', '목', '금'].map(function (w) { return '<div class="mhd">' + w + '</div>'; }).join('');
+      if (L.parse(first).getDay() % 6 === 0) start = L.addDays(start, 7);   // 1일이 주말이면 첫 줄이 전부 지난달이라 건너뜀
+      var cells = '', d = start, wknd = '';   // 주말 칸은 없음. 주말에 잡힌 게 있으면 달력 아래에 따로 표시
       for (var i = 0; i < 42; i++) {
         var inMonth = monthOf(d) === ym, list0 = (byDay[d] || []).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
         var chips = list0.map(function (s) {
@@ -3103,14 +3106,17 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
           if (s.orphan) return '<div class="semchip orphan"><b class="num">' + esc(s.time) + '</b> 미등록 회차<span class="num">' + n + '명</span></div>';
           return semChip(s, n, +s.cap || 20, d < t);
         }).join('');
-        cells += '<div class="mcell' + (inMonth ? '' : ' out') + (d === t ? ' today' : '') + (cal.isHoliday(d) ? ' hol' : '') + '"' + (writable() && d >= t ? ' data-act="sem-new" data-date="' + d + '"' : '') + '>' +
+        if (L.parse(d).getDay() % 6 === 0) {
+          var we = monthOf(d) === ym ? chips + bkSheetCell(d) : '';
+          if (we) wknd += '<div class="wknd"><b class="num">' + esc(md(d)) + '</b><div>' + we + '</div></div>';
+        } else cells += '<div class="mcell' + (inMonth ? '' : ' out') + (d === t ? ' today' : '') + (cal.isHoliday(d) ? ' hol' : '') + '"' + (writable() && d >= t ? ' data-act="sem-new" data-date="' + d + '"' : '') + '>' +
           '<div class="mday num">' + (+d.slice(8, 10)) + (cal.isHoliday(d) ? ' <small>' + esc(cal.holidayName(d)) + '</small>' : '') + '</div>' + chips + bkSheetCell(d) + '</div>';
         d = L.addDays(d, 1);
         if (i >= 34 && monthOf(d) !== ym && L.parse(d).getDay() === 1) break;
       }
       var monthSems = sems.filter(function (s) { return monthOf(s.date) === ym; });
       var total = monthSems.reduce(function (a, s) { return a + (bm[s.date + '|' + s.time] || []).length; }, 0);
-      $('#cal-body').innerHTML = '<div class="mgrid">' + head + cells + '</div>' +
+      $('#cal-body').innerHTML = '<div class="mgrid wd5">' + head + cells + '</div>' + (wknd ? '<div class="wknds"><b>주말 예약</b>' + wknd + '</div>' : '') +
         '<p class="hint" style="margin-top:10px"><span class="bkrsv" style="display:inline-block;width:auto">예약</span> = 가치차림 예약 사이트에 잡힌 1:1 방문 상담 · 누르면 고객 카드 &nbsp; <span class="bkrsv cx" style="display:inline-block;width:auto">취소</span> = 취소된 예약(다른 시간으로 옮긴 건 제외)<br>이번 달 세미나 ' + monthSems.length + '회 · 신청 ' + total + '명. 날짜 칸을 누르면 그날 세미나를 등록하고, 세미나를 누르면 신청자 명단과 「+ 고객 등록」이 열립니다.</p>' +
         (writable() ? '<div class="bkcx-ft"><button type="button" class="btn danger" data-act="bkcx-open">예약 취소 처리</button></div>' : '');
     }

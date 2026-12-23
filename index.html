@@ -1997,6 +1997,17 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
 .op-gc{padding:14px 12px 10px;border:1px solid var(--line);border-radius:10px}
 .op-gc h4{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;font-size:14px;font-weight:700}.op-gc h4 span{padding:2px 8px;border-radius:5px;background:var(--sunk);font-size:11.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .op-gc.ok h4 span{background:var(--accent);color:#fff}.op-gc li.op-c button{word-break:keep-all}
+/* 실무 / 문제점 / 개선: 한 줄기(메타·TM·방문) 안에서 주차끼리 줄 높이를 맞춤 */
+.op-w::before{height:2px;top:9px;background:#c3cbd8}.op-w>i{border-width:4px;background:#111827;box-shadow:0 0 0 2px #111827}.op-w b{font-size:15.5px}
+.op-ln{padding:18px 0 14px}.op-ln b{display:inline-flex;align-items:center;gap:8px;margin-right:9px;padding:0;background:none;color:var(--ink);font-size:14.5px}.op-ln b::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--lc)}
+.op-cl.s3{grid-row:span 4}.op-cl.s3:not(.nx){display:grid;grid-template-rows:subgrid;row-gap:0;align-items:start;padding-bottom:26px}
+.op-cl.s3.nx{align-self:start}
+.op-tp{align-self:stretch}.op-tp small{display:block;margin-top:4px;font-weight:500;line-height:1.5;word-break:keep-all}.op-tp .op-g{margin:8px -16px 0 0!important}
+.op-cl.s3 .op-v{font-size:19px;color:var(--ink)}
+.op-s{padding-top:16px;word-break:keep-all}.op-s h5{margin:0 0 5px;font-size:13px;font-weight:700;color:var(--ink)}
+.op-a .op-cl .op-s p{margin:0;padding:0;font-size:13.5px;line-height:1.6;color:var(--ink-2)}.op-a .op-cl .op-s p.t,.op-a .op-cl .op-s.pb p,.op-a .op-cl .op-s.im p{color:var(--ink)}.op-a .op-cl .op-s p.t{font-weight:600}
+.op-s.im h5{color:#cf3b2e}
+.go .op-s{animation:opUp 420ms cubic-bezier(.23,1,.32,1) var(--d) both}
 @media (max-width:900px){.op-tl{min-width:calc(var(--n)*178px)}}
 body:has(.op-a) #vchk{display:none!important}
 /* 글을 열 때 한 번만: 선이 왼쪽에서 오른쪽으로 이어지고 칸이 차례로 나타남 */
@@ -5221,7 +5232,7 @@ body:has(.op-a) #vchk{display:none!important}
   function opsInl(x) {
     return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/==(.+?)==/g, '<mark class="hc">$1</mark>').replace(/__(.+?)__/g, '<mark class="hu">$1</mark>').replace(/!!(.+?)!!/g, '<mark class="hr">$1</mark>');
   }
-  /** 주별 타임라인(좌→우). 「@ 이름 | 기간 | 제목」= 칸, 「+ 줄이름 | 값 | 보조 | 인사이트 | 조치」= 그 칸의 줄. 이름이 「예정 」으로 시작하면 앞으로 올 주(인사이트 칸에 [ ] 할 일 ; [ ] 할 일) */
+  /** 주별 타임라인(좌→우). 「@ 이름 | 기간 | 제목」= 칸, 「+ 줄이름 | 값 | 보조 | 실무 ; + 덧붙임 | 문제점 | 개선」= 그 칸의 줄(5칸이면 예전 식: 인사이트 | 조치). 이름이 「예정 」으로 시작하면 앞으로 올 주(인사이트 칸에 [ ] 할 일 ; [ ] 할 일) */
   function opsTl(ls, ed, num) {
     var W = [], L = [], cut = function (l) { return l.slice(1).split('|').map(function (x) { return x.trim(); }); };
     ls.forEach(function (l) {
@@ -5239,15 +5250,22 @@ body:has(.op-a) #vchk{display:none!important}
       }).join('');
     };
     var nf = W.filter(nx).length;
+    var s3 = function (c) {   // 실무 / 문제점 / 개선 — 주차끼리 줄을 맞추려고 빈 칸도 자리를 둠
+      return '<div class="op-s do">' + (c[3] ? '<h5>실무</h5>' + c[3].split(/\s*;\s*/).map(function (x, i) { return '<p' + (i ? '' : ' class="t"') + '>' + opsInl(x) + '</p>'; }).join('') : '') + '</div>' +
+        '<div class="op-s pb">' + (c[4] ? '<h5>문제점</h5><p>' + opsInl(c[4]) + '</p>' : '') + '</div><div class="op-s im">' + (c[5] ? '<h5>↓ 개선</h5><p>' + opsInl(c[5]) + '</p>' : '') + '</div>';
+    };
     return '<div class="op-tls" tabindex="0" role="region" aria-label="주별 타임라인"><div class="op-tl" style="--n:' + W.length + ';grid-template-columns:repeat(' + (W.length - nf) + ',minmax(0,1fr))' + (nf ? ' repeat(' + nf + ',minmax(0,1.35fr))' : '') + '">' +
       W.map(function (w, i) { return '<div class="op-w' + (nx(w) ? ' nx' : '') + '" style="--i:' + i + '"><i></i><b>' + esc(w.h[0].replace(/^예정 /, '')) + (/^예정/.test(w.h[0]) ? '<u>예정</u>' : '') + '</b><span>' + esc(w.h[1] || '') + '</span><strong>' + esc(w.h[2] || '') + '</strong></div>'; }).join('') +
       L.map(function (n, k) {
         var v = W.map(function (w) { return nx(w) || !/^(메타|네이버)/.test(n) ? null : val(w.c[n]); }), ok = v.filter(function (x) { return x !== null; }), lo = Math.min.apply(0, ok), hi = Math.max.apply(0, ok);
         var y = v.map(function (x) { return x === null ? null : hi === lo ? 28 : 48 - (x - lo) / (hi - lo) * 38; }), t = n.split(' — '), low = /낮을수록/.test(n), best = low ? lo : hi, cls = /^네이버/.test(n) ? 'nv' : /^메타/.test(n) ? 'mt' : 'tm';
+        var s = W.some(function (w) { return !nx(w) && w.c[n] && w.c[n].length > 5; });
         return '<div class="op-ln ' + cls + '" style="--k:' + k + '"><span><b>' + esc(t[0]) + '</b>' + esc(t.slice(1).join(' — ')) + '</span></div>' +
           W.map(function (w, i) {
             var c = w.c[n] || [], b = i < W.length - 1 ? y[i + 1] : null, d = i && v[i] !== null && v[i - 1] ? Math.round((v[i] / v[i - 1] - 1) * 100) : null;
-            return '<div class="op-cl ' + cls + (nx(w) ? ' nx' : '') + (v[i] !== null && v[i] === best ? ' best' : '') + '" style="--i:' + i + ';--k:' + k + '">' +
+            if (s && !nx(w)) return '<div class="op-cl s3 ' + cls + '" style="--i:' + i + ';--k:' + k + '"><div class="op-tp">' + (c[1] ? '<div class="op-v">' + esc(c[1]) + '</div>' : '') + (c[2] ? '<small>' + opsInl(c[2]) + '</small>' : '') +
+              (y[i] === null ? '' : '<div class="op-g"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">' + (b === null ? '' : '<polyline points="0,' + y[i] + ' 100,' + b + '"/>') + '</svg><i style="top:' + y[i] + 'px"></i></div>') + '</div>' + s3(c) + '</div>';
+            return '<div class="op-cl ' + (s ? 's3 ' : '') + cls + (nx(w) ? ' nx' : '') + (v[i] !== null && v[i] === best ? ' best' : '') + '" style="--i:' + i + ';--k:' + k + '">' +
               (nx(w) ? '<div class="op-nx">' + (c[1] ? esc(c[1]) : '할 일') + '</div>' : y[i] === null ? (c[1] ? '<div class="op-v">' + esc(c[1]) + '</div>' : '') : '<div class="op-v">' + esc(c[1]) + (v[i] === best ? '<span class="op-bs">' + (low ? '최저' : '최고') + '</span>' : '') + '</div>' +
                 '<div class="op-dl' + (d ? ((d < 0) === low ? ' up' : ' dn') : '') + '">' + (d === null ? '시작' : d ? '지난주보다 ' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%' : '지난주와 비슷') + '</div>' +
                 '<div class="op-g"><svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">' + (b === null ? '' : '<polygon points="0,56 0,' + y[i] + ' 100,' + b + ' 100,56"/><polyline points="0,' + y[i] + ' 100,' + b + '"/>') + '</svg><i style="top:' + y[i] + 'px"></i></div>') +

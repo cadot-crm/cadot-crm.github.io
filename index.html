@@ -5749,7 +5749,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     return ((B && B.cx) || []).filter(function (x) { return x.vd === d; }).map(function (x) {
       var tm = (String(x.visit).match(/(\d{1,2}:\d{2})/) || ['', ''])[1];
       var hit = list().filter(function (y) { return String(y.c.phone || '').replace(/\D/g, '').slice(-4) === x.l4; })[0], b = hit && hit.c.bk1, nm = hit ? (hit.c.name || x.nm) : x.nm;
-      if (b && b.date && !b.demo && (b.date !== d || (b.time && tm && b.time !== tm))) return '';
+      if (b && b.date && !b.demo && String(b.at || '').replace('T', ' ').slice(0, 16) > String(x.at).slice(0, 16) && (b.date !== d || (b.time && tm && b.time !== tm))) return '';
       return bkCxChip(hit && hit.c, nm, x.visit, tm);
     }).join('');
   }

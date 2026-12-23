@@ -1493,24 +1493,29 @@ window.CadotAdv = (function(){
     else h+='<div class="mock"><span class="tag s blue">실데이터</span><span><b>메타 광고 수치 + CRM 신청·TM 통화 결과</b> · 광고 수치는 매시간(08~23시) 자동 수집, CRM 숫자는 실시간'+(AD.err?' · <b>최근 수집 실패: '+esc(AD.err)+'</b>':'')+'</span></div>';
 
     // ① 흐름
-    // 단계 카드: 숫자 + 직전 기간 대비 + 다음 단계 전환율(막대 = 기준에 찬 정도). 전환율 줄을 누르면 전환율 세부
-    var wk0=[g1,g2,g3,g4].indexOf('bad');
-    function stepCard(i,pop,stp,n,v,u,cur,prev,t){
-      var g=t.g||'',end=i===4,d=prev?Math.round((cur/prev-1)*100):null;
-      return (i?'<span class="fs-ar '+([g1,g2,g3,g4][i-1]||'')+'" aria-hidden="true">›</span>':'')
-        +'<div class="fs '+(end?'goal':g)+(i===wk0?' neck':'')+'" data-pop="'+pop+'" style="--i:'+i+'"><div class="fs-t"><span>'+stp+'</span>'+(g?'<em>'+GW[g]+'</em>':end?'<em>메인 성과</em>':'')+'</div>'
+    // 단계 카드(숫자 + 직전 기간 대비) 사이사이에 전환율 체크 칸(막대 = 기준에 찬 정도)
+    var gg=[g1,g2,g3,g4], wk0=gg.indexOf('bad');
+    function stepCard(i,pop,stp,n,v,u,cur,prev){
+      var end=i===4,d=prev?Math.round((cur/prev-1)*100):null;
+      return '<div class="fs'+(end?' goal':'')+'" data-pop="'+pop+'" style="--i:'+i+'"><div class="fs-t"><span>'+stp+'</span>'+(end?'<em>메인 성과</em>':'')+'</div>'
         +'<div class="fs-n">'+n+'</div><div class="fs-v num">'+v+'<small>'+u+'</small></div>'
-        +'<div class="fs-m">'+(d==null?'직전 기간 기록 없음':'<b class="'+(d>=0?'fs-up':'fs-dn')+'">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'%</b> 직전 기간 대비')+'</div>'
-        +'<div class="fs-p"><i style="width:'+Math.max(0,Math.min(100,t.w||0)).toFixed(1)+'%"></i></div>'
-        +'<div class="fs-s"'+(t.pop?' data-pop="'+t.pop+'"':'')+'><b>'+t.l+' <span class="num">'+t.v+'</span></b><small>'+t.r+'</small></div></div>';
+        +'<div class="fs-m">'+(d==null?'직전 기간 기록 없음':'<b class="'+(d>=0?'fs-up':'fs-dn')+'">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'%</b> 직전 기간 대비')+'</div></div>'
+        +(end?'':'<span class="fs-ar '+(gg[i]||'')+'" style="--i:'+i+'" aria-hidden="true">›</span>');
     }
-    function nx(k,c,dg,goal,g){return {pop:'c-'+k,g:g,l:'→ 다음',v:c==null?'—':c.toFixed(dg)+'%',r:'기준 '+goal+'%',w:c==null?0:c/goal*100}}
-    h+='<section><div class="sec-h"><h2>고객 흐름 · 전환율 체크</h2><p>광고 노출부터 세미나 예약까지, 단계마다 기준과 비교 · 신청 이후는 이 기간에 들어온 고객 기준</p><span class="hint">막대 = 다음 단계 전환율이 기준에 찬 정도 · 누르면 세부 데이터</span></div><div class="card fs-card"><div class="fs-row">'
-      +stepCard(0,'f-impr','STEP 1 · 인지','광고 노출 수',big(o.imp),'회',o.imp,p.imp,nx(1,c1,2,1,g1))
-      +stepCard(1,'f-clk','STEP 2 · 관심','광고 클릭',n0(o.clk),'번',o.clk,p.clk,nx(2,c2,1,15,g2))
-      +stepCard(2,'f-lead','STEP 3 · 신청','상담 신청',n0(o.leads),'건',o.leads,p.leads,nx(3,c3,0,50,g3))
-      +stepCard(3,'f-conn','STEP 4 · 통화','TM 통화 연결',n0(o.crm.conn),'명',o.crm.conn,p.crm.conn,nx(4,c4,0,30,g4))
-      +stepCard(4,'f-ok','STEP 5 · 예약','예약·상담 성공',n0(o.crm.ok),'명',o.crm.ok,p.crm.ok,{l:'신청 대비',v:o.leads?(o.crm.ok/o.leads*100).toFixed(0)+'%':'—',r:o.leads?o.leads+'명 중 '+o.crm.ok+'명':'',w:o.leads?o.crm.ok/o.leads*100:0})
+    function rate(i,k,c,dg,sub,goal){var g=gg[i];
+      return '<div class="fc '+(g||'')+(i===wk0?' neck':'')+'" data-pop="c-'+(i+1)+'" style="--i:'+i+'"><div class="fc-k"><span>'+k+'</span>'+(g?'<em>'+GW[g]+'</em>':'')+'</div>'
+        +'<div class="fc-r"><b class="num">'+(c==null?'—':c.toFixed(dg)+'%')+'</b><span>'+sub+'</span></div>'
+        +'<div class="fs-p"><i style="width:'+(c==null?0:Math.min(100,c/goal*100)).toFixed(1)+'%"></i></div><div class="fc-g">기준 '+goal+'%</div></div>'}
+    h+='<section><div class="sec-h"><h2>고객 흐름 · 전환율 체크</h2><p>광고 노출부터 세미나 예약까지, 단계마다 기준과 비교 · 신청 이후는 이 기간에 들어온 고객 기준</p><span class="hint">막대 = 전환율이 기준에 찬 정도 · 누르면 세부 데이터</span></div><div class="card fs-card"><div class="fs-row">'
+      +stepCard(0,'f-impr','STEP 1 · 인지','광고 노출 수',big(o.imp),'회',o.imp,p.imp)
+      +rate(0,'노출 → 클릭',c1,2,'클릭률',1)
+      +stepCard(1,'f-clk','STEP 2 · 관심','광고 클릭',n0(o.clk),'번',o.clk,p.clk)
+      +rate(1,'클릭 → 신청',c2,1,'신청률',15)
+      +stepCard(2,'f-lead','STEP 3 · 신청','상담 신청',n0(o.leads),'건',o.leads,p.leads)
+      +rate(2,'신청 → 통화 연결',c3,0,o.leads?o.leads+'명 중 '+o.crm.conn+'명':'',50)
+      +stepCard(3,'f-conn','STEP 4 · 통화','TM 통화 연결',n0(o.crm.conn),'명',o.crm.conn,p.crm.conn)
+      +rate(3,'연결 → 예약 성공',c4,0,o.crm.conn?o.crm.conn+'명 중 '+o.crm.ok+'명':'',30)
+      +stepCard(4,'f-ok','STEP 5 · 예약','예약·상담 성공',n0(o.crm.ok),'명',o.crm.ok,p.crm.ok)
       +'</div>';
     var BN={1:'광고는 보이는데 누르는 사람이 적습니다. 첫 장 이미지·문구를 바꿔 볼 구간입니다.',2:'광고를 눌러도 신청서를 끝까지 쓰는 비율이 낮습니다. 신청서 질문 수·첫 화면 문구를 손볼 구간입니다.',3:'신청은 들어오는데 통화 연결이 적습니다. 첫 통화 속도(신청 후 5분 안)·재통화 횟수·부재 문자를 점검할 구간입니다.',4:'통화는 되는데 예약으로 이어지지 않습니다. 통화 대본·세미나 안내 방식을 점검할 구간입니다.'};
     var NM={1:'노출 → 클릭',2:'클릭 → 신청',3:'신청 → 통화 연결',4:'연결 → 예약 성공'};
@@ -1857,42 +1862,47 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 
 /* --- 광고 성과: 고객 흐름 단계 카드 (쇼룸 단계 카드와 같은 구조) --- */
 .adv .fs-card{padding:20px 22px}
-.adv .fs-row{display:flex;align-items:stretch;gap:6px}
-.adv .fs-ar{display:grid;place-items:center;flex:none;color:#c3cad6;font-size:22px;animation:fsArr 2.4s ease-in-out infinite;animation-delay:calc(var(--i,0)*.25s)}
+.adv .fs-row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:14px 26px}
+.adv .fs,.adv .fs-ar{grid-row:1;grid-column:calc(var(--i)*2 + 1)/span 2}
+.adv .fc{grid-row:2;grid-column:calc(var(--i)*2 + 2)/span 2}
+.adv .fs-ar{align-self:center;justify-self:end;width:26px;margin-right:-26px;text-align:center;color:#c3cad6;font-size:22px;line-height:1;pointer-events:none;animation:fsArr 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.25s)}
 .adv .fs-ar.ok{color:var(--hb);font-weight:700}.adv .fs-ar.bad{color:#e5484d;font-weight:700}
-.adv .fs{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:14px 15px;border-radius:16px;background:#f6f8fb;border:1.5px solid transparent;transition:background .18s var(--e-std),transform .18s var(--e-std);animation:hdRise 300ms var(--e-std) calc(120ms + var(--i,0)*50ms) backwards}
-.adv .fs-t{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:20px;font-size:10.5px;font-weight:700;color:var(--hk3);white-space:nowrap}
-.adv .fs-t em{font-style:normal;line-height:16px;padding:2px 8px;border-radius:99px;background:#fff4e0;color:#b97400}
-.adv .fs.ok .fs-t em{background:#dde8ff;color:var(--hb)}.adv .fs.bad .fs-t em{background:#e5484d;color:#fff}
+.adv .fs,.adv .fc{position:relative;min-width:0;border-radius:16px;border:1.5px solid transparent;transition:background .18s var(--e-std),transform .18s var(--e-std)}
+.adv .fs{padding:14px 15px;background:#f6f8fb;animation:hdRise 300ms var(--e-std) calc(120ms + var(--i)*50ms) backwards}
+.adv .fs-t,.adv .fc-k{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:20px;font-size:10.5px;font-weight:700;color:var(--hk3);white-space:nowrap}
+.adv .fc-k{font-size:11.5px;color:var(--hk2)}
+.adv .fs-t em,.adv .fc-k em{font-style:normal;font-size:10.5px;line-height:16px;padding:2px 8px;border-radius:99px;background:#fff4e0;color:#b97400}
 .adv .fs-n{margin-top:2px;font-size:12.5px;font-weight:700;color:var(--hk2);white-space:nowrap}
 .adv .fs-v{margin-top:8px;font-size:26px;line-height:1.1;font-weight:600;color:var(--hk);white-space:nowrap}
 .adv .fs-v small{margin-left:3px;font:600 12px Pretendard,sans-serif;color:var(--hk3)}
 .adv .fs-m{margin-top:7px;font-size:11.5px;color:var(--hk3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adv .fs-m .fs-up{color:#0c8f68}.adv .fs-m .fs-dn{color:#d6262f}
-.adv .fs-p{height:5px;margin-top:8px;border-radius:99px;background:#e3e8f0;overflow:hidden}
-.adv .fs-p i{display:block;height:100%;border-radius:99px;background:var(--hb);transform-origin:left;animation:hdGrowX 600ms var(--e-std) calc(300ms + var(--i,0)*50ms) both}
-.adv .fs.bad .fs-p i{background:#e5484d}
-.adv .fs-s{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:3px -7px -5px;padding:5px 7px;border-radius:8px;font-size:11px;white-space:nowrap;transition:background .15s}
-.adv .fs-s b{font-weight:700;color:var(--hk2)}.adv .fs-s small{font-size:11px;font-weight:600;color:var(--hk3)}
-.adv .fs.ok{background:#f1f5ff;border-color:#bcd0ff}.adv .fs.ok .fs-s b{color:var(--hb)}
-.adv .fs.bad{background:#fff4f5;border-color:#f6c6cb}.adv .fs.bad .fs-s b{color:#d6262f}
-.adv .fs.neck{border-color:#e5484d;animation:hdRise 300ms var(--e-std) calc(120ms + var(--i,0)*50ms) backwards,fsAlarm 1.8s ease-out 900ms infinite}
+/* 단계 사이 전환율 체크 */
+.adv .fc{padding:11px 14px;background:#fff;border-color:var(--hl);animation:hdRise 300ms var(--e-std) calc(320ms + var(--i)*50ms) backwards}
+.adv .fc::before{content:"";position:absolute;left:50%;top:-16px;width:1.5px;height:14.5px;background:#d5dbe5}
+.adv .fc-r{display:flex;align-items:baseline;gap:6px;margin-top:3px;white-space:nowrap}
+.adv .fc-r b{font-size:20px;line-height:1.3;font-weight:600;color:var(--hk)}.adv .fc-r span{font-size:11.5px;color:var(--hk3)}
+.adv .fs-p{height:5px;margin-top:6px;border-radius:99px;background:#e3e8f0;overflow:hidden}
+.adv .fs-p i{display:block;height:100%;border-radius:99px;background:var(--hb);transform-origin:left;animation:hdGrowX 600ms var(--e-std) calc(450ms + var(--i)*50ms) both}
+.adv .fc-g{margin-top:5px;font-size:11px;font-weight:600;color:var(--hk3);text-align:right}
+.adv .fc.ok{background:#f1f5ff;border-color:#bcd0ff}.adv .fc.ok .fc-r b{color:var(--hb)}.adv .fc.ok .fc-k em{background:#dde8ff;color:var(--hb)}
+.adv .fc.bad{background:#fff4f5;border-color:#f6c6cb}.adv .fc.bad .fc-r b{color:#d6262f}.adv .fc.bad .fc-k em,.adv .fc.bad .fs-p i,.adv .fc.bad::before{background:#e5484d}.adv .fc.bad .fc-k em{color:#fff}
+.adv .fc.neck{border-color:#e5484d;animation:hdRise 300ms var(--e-std) calc(320ms + var(--i)*50ms) backwards,fsAlarm 1.8s ease-out 900ms infinite}
 .adv .fs.goal{background:var(--hb);animation:hdRise 300ms var(--e-std) 320ms backwards,fsFloat 3.2s ease-in-out 900ms infinite,fsGlow 3.2s ease-in-out 900ms infinite}
-.adv .fs.goal :is(.fs-t,.fs-n,.fs-m,.fs-m b,.fs-s b,.fs-s small,.fs-v small){color:rgba(255,255,255,.86)}
+.adv .fs.goal :is(.fs-t,.fs-n,.fs-m,.fs-m b,.fs-v small){color:rgba(255,255,255,.86)}
 .adv .fs.goal .fs-v{color:#fff}.adv .fs.goal .fs-t em{background:#fff;color:var(--hb)}
-.adv .fs.goal .fs-p{background:rgba(255,255,255,.28)}.adv .fs.goal .fs-p i{background:#fff}
-@media (hover:hover){.adv .fs:not(.goal):hover{transform:translateY(-1px)}.adv .fs-s[data-pop]:hover{background:rgba(16,24,40,.06)}}
-.adv .fs.pop-on,.adv .fs-s.pop-on{box-shadow:0 0 0 2px var(--hb)!important}
+@media (hover:hover){.adv .fs:not(.goal):hover,.adv .fc:hover{transform:translateY(-1px)}}
+.adv .fs.pop-on,.adv .fc.pop-on{box-shadow:0 0 0 2px var(--hb)!important}
 .adv .fs-card .flow-ft{margin:16px 0 0;border:1px solid #f6c6cb!important}.adv .fs-card .flow-ft.ok{border-color:#bfe8d8!important}
-.adv .flow-ft.ok::before{background:#12b886;animation:none}
-.adv.noanim .fs,.adv.noanim .fs-p i{animation-delay:0s;animation-duration:0s}
-.adv.noanim .fs.goal{animation:fsFloat 3.2s ease-in-out infinite,fsGlow 3.2s ease-in-out infinite}.adv.noanim .fs.neck{animation:fsAlarm 1.8s ease-out infinite}
+.adv.noanim .fs,.adv.noanim .fc,.adv.noanim .fs-p i{animation:none}
+.adv.noanim .fs.goal{animation:fsFloat 3.2s ease-in-out infinite,fsGlow 3.2s ease-in-out infinite}.adv.noanim .fc.neck{animation:fsAlarm 1.8s ease-out infinite}
 @keyframes fsArr{0%,100%{transform:none;opacity:.55}50%{transform:translateX(3px);opacity:1}}
 @keyframes fsFloat{0%,100%{transform:none}50%{transform:translateY(-6px)}}
 @keyframes fsGlow{0%,100%{box-shadow:0 14px 30px -16px rgba(9,85,249,.75)}50%{box-shadow:0 24px 42px -14px rgba(9,85,249,.95)}}
 @keyframes fsAlarm{0%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}70%,100%{box-shadow:0 0 0 9px rgba(229,72,77,0)}}
-@media (max-width:1180px){.adv .fs-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.adv .fs-ar{display:none}.adv .fs{grid-column:span 2}.adv .fs:nth-of-type(n+4){grid-column:span 3}}
-@media (max-width:760px){.adv .fs-card{padding:14px}.adv .fs-row{grid-template-columns:repeat(2,minmax(0,1fr))}.adv .fs,.adv .fs:nth-of-type(n+4){grid-column:auto}.adv .fs.goal{grid-column:1/-1!important}.adv .fs{padding:12px}.adv .fs-card .flow-ft{align-items:flex-start;flex-wrap:wrap}}
+/* 좁은 화면: 왼쪽 단계, 오른쪽 그 단계의 전환율 */
+@media (max-width:1240px){.adv .fs-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.adv .fs-ar{display:none}.adv .fs{grid-row:auto;grid-column:1}.adv .fc{grid-row:auto;grid-column:2}.adv .fs.goal{grid-column:1/-1}.adv .fc::before{left:-15.5px;top:50%;width:14px;height:1.5px}}
+@media (max-width:760px){.adv .fs-card{padding:14px}.adv .fs,.adv .fc{padding:11px 12px}.adv .fs-card .flow-ft{align-items:flex-start;flex-wrap:wrap}}
 
 /* --- 모션: 화면을 옮길 때만 한 번. 데이터 갱신·필터에는 안 움직임 --- */
 @keyframes u2rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

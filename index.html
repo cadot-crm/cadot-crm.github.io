@@ -1958,6 +1958,32 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
 .op-c button:not(:disabled):hover{background:var(--sunk)}
 .op-c i{flex:none;position:relative;width:17px;height:17px;margin-top:3px;border:1.5px solid #b8c4d6;border-radius:5px;background:#fff}
 .op-c.on i{border-color:var(--accent);background:var(--accent)}.op-c.on i::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.op-tls{overflow-x:auto;margin:14px 0 8px -4px;padding:3px 4px 6px}
+.op-tl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.op-tls .op-tl{min-width:calc(var(--n)*164px)}
+.op-w{position:relative;padding:26px 14px 14px 0}
+.op-w::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:#c9d3e2}
+.op-w>i{position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 2px var(--ink);box-sizing:border-box}
+.op-w.nx::after{content:"";position:absolute;right:4px;top:3px;width:8px;height:8px;border:solid #c9d3e2;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.op-w.nx::before{background:repeating-linear-gradient(90deg,#c9d3e2 0 6px,transparent 6px 11px)}
+.op-w.nx>i{background:#fff}
+.op-w b{font-size:14px;font-weight:700}.op-w span{margin-left:7px;font-size:12px;color:var(--mute);white-space:nowrap}
+.op-w strong{display:block;margin-top:3px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.op-ln{grid-column:1/-1;border-top:1px solid var(--line);padding:12px 0 6px}
+.op-ln span{position:sticky;left:0;display:inline-block;font-size:12px;color:var(--mute)}.op-ln b{margin-right:8px;font-size:14px;color:var(--ink)}
+.op-ln b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:2px;background:var(--lc)}
+.op-ln.mt,.op-cl.mt{--lc:#0a5cff}.op-ln.nv,.op-cl.nv{--lc:#03a94d}
+.op-cl{padding:0 0 18px;min-width:0}
+.op-cl>*{margin-right:14px}
+.op-v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.op-g{position:relative;height:48px;margin:6px 0 8px!important}.op-g svg{margin-left:5px}
+.op-g svg{display:block;width:100%;height:48px;overflow:visible}.op-g polyline{fill:none;stroke:var(--lc);stroke-width:2;vector-effect:non-scaling-stroke}
+.op-g i{position:absolute;left:0;width:9px;height:9px;margin:-4.5px 0 0 0;border-radius:50%;background:var(--lc);box-shadow:0 0 0 2px #fff}
+.op-cl small{display:block;font-size:12px;color:var(--ink-2)}
+.op-a .op-cl p{margin:5px 14px 0 0;font-size:13px;line-height:1.55;word-break:keep-all}
+.op-cl em{display:block;margin-top:9px;font-style:normal;font-size:12.5px;line-height:1.5;color:var(--ink-2);word-break:keep-all}.op-cl em b{margin-right:6px;color:var(--lc);font-weight:700}
+@page opsland{size:A4 landscape;margin:10mm}
+@media print{.op-a:has(.op-tl){page:opsland}.op-tls{overflow:visible}.op-tls .op-tl{min-width:0;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.op-w span{display:block;margin:0}.op-tl{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .op-tw{overflow-x:auto;margin:10px 0}
 .op-t{width:100%;border-collapse:collapse;font-size:13px}.op-t th,.op-t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .op-t th:first-child{text-align:left;font-weight:600}.op-t thead th{font-size:12px;font-weight:600;color:var(--ink-2);background:var(--sunk);white-space:nowrap}
@@ -5156,16 +5182,43 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
     if (!S.demo && S.mode === 'shared') dbWrite('reports/' + id, body);
     if (S.view === 'ops') VIEW.ops.update();
   }
+  /** 주별 타임라인(좌→우). 「@ 이름 | 기간 | 제목」= 칸, 「+ 줄이름 | 값 | 보조 | 인사이트 | 조치」= 그 칸의 줄 */
+  function opsTl(ls) {
+    var W = [], L = [], cut = function (l) { return l.slice(1).split('|').map(function (x) { return x.trim(); }); };
+    ls.forEach(function (l) {
+      var p = cut(l); if (l[0] === '@') { W.push({ h: p, c: {} }); return; }
+      if (!W.length) return;
+      if (L.indexOf(p[0]) < 0) L.push(p[0]); W[W.length - 1].c[p[0]] = p;
+    });
+    if (!W.length) return '';
+    var val = function (c) { var n = c && c[1] ? parseFloat(c[1].replace(/[^0-9.]/g, '')) : NaN; return isNaN(n) ? null : n; };
+    return '<div class="op-tls" tabindex="0" role="region" aria-label="주별 타임라인"><div class="op-tl" style="--n:' + W.length + '">' +
+      W.map(function (w) { return '<div class="op-w' + (/^다음/.test(w.h[0]) ? ' nx' : '') + '"><i></i><b>' + esc(w.h[0]) + '</b><span>' + esc(w.h[1] || '') + '</span><strong>' + esc(w.h[2] || '') + '</strong></div>'; }).join('') +
+      L.map(function (n) {
+        var v = W.map(function (w) { return val(w.c[n]); }), ok = v.filter(function (x) { return x !== null; }), lo = Math.min.apply(0, ok), hi = Math.max.apply(0, ok);
+        var y = v.map(function (x) { return x === null ? null : hi === lo ? 24 : 40 - (x - lo) / (hi - lo) * 32; }), t = n.split(' — ');
+        return '<div class="op-ln ' + (/^네이버/.test(n) ? 'nv' : 'mt') + '"><span><b>' + esc(t[0]) + '</b>' + esc(t.slice(1).join(' — ')) + '</span></div>' +
+          W.map(function (w, i) {
+            var c = w.c[n] || [], b = i < W.length - 1 ? y[i + 1] : null;
+            return '<div class="op-cl ' + (/^네이버/.test(n) ? 'nv' : 'mt') + (/^다음/.test(w.h[0]) ? ' nx' : '') + '">' +
+              (y[i] === null ? '' : '<div class="op-v">' + esc(c[1]) + '</div><div class="op-g"><svg viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,' + y[i] + (b === null ? '' : ' 100,' + b) + '"/></svg><i style="top:' + y[i] + 'px"></i></div>') +
+              (c[2] ? '<small>' + esc(c[2]) + '</small>' : '') + (c[3] ? '<p>' + esc(c[3]) + '</p>' : '') + (c[4] ? '<em><b>조치</b>' + esc(c[4]) + '</em>' : '') + '</div>';
+          }).join('');
+      }).join('') + '</div></div>';
+  }
   /** 직접 쓴 글: ## 소제목 / - 목록 / | 표 | / **굵게** 만 지원 */
   function opsText(s, ed) {
-    var h = '', ul = false, tb = [], ck = 0;
+    var h = '', ul = false, tb = [], ck = 0, tl = [];
     var inl = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
     var flush = function () {
+      if (tl.length) { h += opsTl(tl); tl = []; }
       if (ul) { h += '</ul>'; ul = false; }
       if (tb.length) { h += '<div class="op-tw"><table class="op-t"><thead><tr>' + tb[0].map(function (c) { return '<th>' + inl(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + tb.slice(1).map(function (r) { return '<tr>' + r.map(function (c, i) { return (i ? '<td>' : '<th>') + inl(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; tb = []; }
     };
     String(s || '').split(/\r?\n/).forEach(function (l) {
       l = l.trim();
+      if (/^[@+] .*\|/.test(l)) { if (!tl.length) flush(); tl.push(l); return; }
+      if (tl.length) flush();
       if (/^\|.*\|$/.test(l)) { if (ul) flush(); if (!/^[|\s:-]+$/.test(l)) tb.push(l.slice(1, -1).split('|').map(function (c) { return c.trim(); })); return; }
       if (/^- /.test(l)) { if (tb.length) flush(); if (!ul) { h += '<ul>'; ul = true; }
         var k = /^- \[([ x])\] (.*)$/.exec(l), on = k && k[1] === 'x';   // - [x] 끝난 일 / - [ ] 할 일
@@ -5195,7 +5248,7 @@ html.u2-in .rp-bars rect{transform-box:fill-box;transform-origin:bottom;animatio
       OPS.open = '';
       el.innerHTML = (ed ? '<div class="toolbar op-bar"><span style="flex:1"></span><button type="button" class="btn primary" data-act="op-new">+ 글쓰기</button></div>' : '') +
         '<div class="panel op-l">' + (all.length ? all.map(function (x) {
-          var l1 = String(x.body || '').split(/\r?\n/).filter(function (l) { return l.trim() && !/^(##|\|)/.test(l.trim()); })[0] || '';
+          var l1 = String(x.body || '').split(/\r?\n/).filter(function (l) { return l.trim() && !/^(##|\||@ |\+ )/.test(l.trim()); })[0] || '';
           return '<button type="button" class="op-r" data-act="op-open" data-id="' + esc(x.id) + '"><span class="op-d num">' + esc(x.date.slice(2).replace(/-/g, '.')) + '</span><span class="op-tt"><b>' + esc(x.title || '(제목 없음)') + '</b><small>' + esc(l1.replace(/^- /, '').replace(/\*\*/g, '')) + '</small></span></button>';
         }).join('') : '<div class="empty-state small">글이 없습니다</div>') + '</div>';
     }
